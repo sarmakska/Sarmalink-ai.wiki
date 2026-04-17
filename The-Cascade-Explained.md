@@ -1,0 +1,194 @@
+# The Cascade Explained
+
+The cascade is the load-bearing idea in Cascade AI. This page explains exactly how it works, what it's defending against, and how to reason about it when things go wrong.
+
+---
+
+## The problem
+
+Every free-tier AI API has rate limits. Groq allows 60 requests per minute per key. Gemini allows 250 requests per day per project. SambaNova throttles aggressively when traffic spikes. Cerebras has high-throughput but limited token budgets.
+
+Build a chat app on **one** provider and the moment 10 users send messages at the same time, everybody is stuck for 60 seconds.
+
+The naive solution is "upgrade to paid." The cascade is a better solution.
+
+---
+
+## The design
+
+For each chat mode (Smart, Reasoner, Coder, etc.), we define an **ordered list of engines**. Each engine is a `{ provider, model, label }` tuple. Example:
+
+```ts
+smart: {
+    cascade: [
+        { provider: "sambanova", model: "DeepSeek-V3.2",             label: "SambaNova DeepSeek V3.2" },
+        { provider: "groq",      model: "openai/gpt-oss-120b",       label: "Groq GPT-OSS 120B" },
+        { provider: "sambanova", model: "Llama-4-Maverick",          label: "SambaNova Llama 4 Maverick" },
+        { provider: "sambanova", model: "DeepSeek-V3.1",             label: "SambaNova DeepSeek V3.1" },
+        { provider: "groq",      model: "llama-3.3-70b-versatile",   label: "Groq Llama 3.3 70B" },
+        { provider: "cerebras",  model: "qwen-3-235b-a22b-instruct", label: "Cerebras Qwen 3 235B" },
+        { provider: "groq",      model: "qwen/qwen3-32b",            label: "Groq Qwen 3 32B" },
+        { provider: "openrouter-free", model: "openai/gpt-oss-120b:free", label: "OR GPT-OSS 120B (free)" },
+        { provider: "openrouter-free", model: "nvidia/nemotron-3-super-120b-a12b:free", label: "OR Nemotron 120B (free)" },
+        { provider: "openrouter-free", model: "z-ai/glm-4.5-air:free", label: "OR GLM-4.5 Air (free)" },
+    ],
+}
+```
+
+The cascade is tried **in order**. The first engine that returns a valid response wins.
+
+---
+
+## The runner
+
+`lib/providers/cascade.ts::tryCascade()` is the orchestrator. Pseudocode:
+
+```
+for each step in cascade:
+    endpoint = providerEndpoint(step.provider)
+    keys = providerKeys(step.provider)
+    if no keys for this provider: skip step
+
+    # Rotate keys so key 1 isn't always first
+    offset = Date.now() % keys.length
+    rotatedKeys = [keys[offset:], keys[:offset]]
+
+    for each key in rotatedKeys:
+        response = POST endpoint with this key + step.model
+        if response.status == 429:  # rate limit
+            log rate_limit event
+            continue with next key
+        if response.status >= 400:  # error
+            log error event
+            continue with next key
+        if response body is empty:
+            log error event
+            continue with next key
+
+        # Success — stream tokens to client
+        for each SSE chunk in response body:
+            parse token / reasoning
+            send to client controller
+        log message event with latency + token count
+        send backend label to client
+        return { ok: true, backend, label, latencyMs, tokensOut }
+
+# All steps and all keys exhausted
+return { ok: false }
+```
+
+---
+
+## Three levels of failover
+
+### Level 1: Within a provider (key rotation)
+
+If Groq key 1 returns 429, the cascade immediately tries Groq key 2, then key 3, etc. All 9 Groq keys are tried for the same model before moving on.
+
+### Level 2: Between steps (model fallback)
+
+If all Groq keys return 429 on `openai/gpt-oss-120b`, the cascade moves to the next step. That step might be a different model on a different provider.
+
+### Level 3: To the free pool (last resort)
+
+The last few steps of every cascade are OpenRouter `:free` models. These are slow and often rate-limited themselves, but they're a safety net. If every primary provider is exhausted, the user still gets a response — just from a cheaper model.
+
+---
+
+## Timing
+
+Each step switch is fast. The cascade doesn't wait for timeouts — it jumps to the next engine the moment it sees a failure code.
+
+Typical numbers (measured in production):
+
+| Event | Time |
+|---|---|
+| First-byte on Groq GPT-OSS 120B | 45ms |
+| First-byte on SambaNova DeepSeek V3.2 | 800ms |
+| Key switch (429 → next key) | <50ms |
+| Step switch (exhausted provider → next provider) | <50ms |
+
+So even a worst-case cascade — where the first 5 steps all 429 — adds only ~250ms of overhead before a working engine is found. Users perceive that as "the response took a second longer" not as "the app broke."
+
+---
+
+## Round-robin key rotation
+
+Keys aren't tried in declaration order. For each request:
+
+```ts
+const offset = Date.now() % keys.length
+const rotatedKeys = [...keys.slice(offset), ...keys.slice(0, offset)]
+```
+
+If you have 9 Groq keys and three requests arrive simultaneously at timestamps T, T+1, T+2, they'll start rotation at offsets T%9, (T+1)%9, (T+2)%9 — different keys each. This spreads load across keys instead of hammering key 1.
+
+---
+
+## Event logging
+
+Every attempt (success or failure) is logged to the `ai_events` table with:
+
+| Column | Meaning |
+|---|---|
+| `user_id` | who made the request |
+| `event_type` | `message` (success), `rate_limit`, `error`, `fallback` |
+| `model_id` | which mode (`smart`, `reasoner`, etc.) |
+| `backend` | provider label that served this attempt |
+| `key_index` | which key in the pool (1-indexed) |
+| `status` | HTTP status code or named error |
+| `latency_ms` | time to first token, only on success |
+| `tokens_out` | approximate output token count |
+
+This powers:
+
+- **The observability endpoint** `/api/admin/health` — per-provider success rates, dead-model detection
+- **Quota tracking** — per-user, per-mode daily counts derived from `message` events
+- **Postmortems** — when a user reports "my chat broke at 3pm", query `ai_events` and see exactly what happened
+
+---
+
+## When the cascade fails entirely
+
+If all steps and all keys exhaust, the user gets:
+
+```
+All providers are rate-limited. Try again in a minute, or switch to Fast mode.
+```
+
+This is extremely rare in practice — it requires all 30+ keys across 6+ providers to be exhausted simultaneously. If you see this in production, something is seriously wrong (global Groq outage, for example).
+
+To mitigate: add more keys. The `+alias` Gmail trick means you can usually double a provider's headroom in 10 minutes.
+
+---
+
+## Why not load-balance instead?
+
+A load balancer would spread requests evenly across providers. The cascade is different: it prefers higher-quality engines **first** and only falls back under pressure.
+
+This matters because the models have different quality. DeepSeek V3.2 (685B) is substantially better than Llama 3.1 8B. Under load, a load balancer would send some users to the weaker model; the cascade keeps all users on the better model until it's exhausted, then gracefully degrades.
+
+You can think of the cascade as "quality-first load balancing" — every request starts at the top, but only falls down when forced.
+
+---
+
+## Tuning your cascades
+
+Rules of thumb:
+
+- **Step 1 should be the highest-quality engine available.** DeepSeek V3.2 for Smart/Reasoner/Coder; Gemini 2.5 Flash for Live (grounded search); Groq GPT-OSS 20B for Fast (lowest latency).
+- **Steps 2-4 should be "quality peers"** — other engines at similar quality so users don't notice the switch.
+- **Mid-cascade should be "throughput heroes"** — providers with generous free tiers even if slightly lower quality.
+- **Final 2-3 steps should be OpenRouter `:free`** — the safety net.
+- **Don't put rate-limited models at the top.** If `gemma-4-31b:free` is always 429, it's not worth the 50ms it costs to try.
+
+Audit your cascades quarterly. Query `ai_events` for the last 30 days, group by `backend`, and see which engines actually serve traffic. If a step never gets past the 429 → next-key transition, demote it.
+
+---
+
+## See also
+
+- [[Architecture Overview]] — how the cascade fits into the request flow
+- [[Adding a New Provider]] — add a new engine
+- [[Observability and Health]] — the dashboard endpoint
+- [[Rate Limits and Quotas]] — per-user caps that complement the cascade
