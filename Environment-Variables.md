@@ -34,7 +34,7 @@ The secret service-role key. Starts with `eyJhbGciOiJIUzI1...`.
 ## App metadata
 
 ### `NEXT_PUBLIC_APP_NAME`
-Default: `Cascade AI`. Used in the `X-Title` header for OpenRouter requests.
+Default: `SarmaLink-AI`. Used in the `X-Title` header for OpenRouter requests.
 
 ### `NEXT_PUBLIC_APP_URL`
 Default: `http://localhost:3000`. Used in the `HTTP-Referer` header for OpenRouter requests.
@@ -56,7 +56,7 @@ GROQ_API_KEY_3
 GROQ_API_KEY_15  # up to this many
 ```
 
-The loader in `lib/env/validate.ts` collects every defined key up to `_15`. You can have 1 or 15 keys — the cascade rotates through whatever you provide.
+The loader in `lib/env/validate.ts` collects every defined key up to `_15`. You can have 1 or 15 keys — the failover chain rotates through whatever you provide.
 
 **Free tier:** ~14,400 requests/day per key across all models.
 
@@ -192,7 +192,7 @@ If zero chat provider keys are configured in production, the loader logs a warni
 ### Local development (`.env.local`)
 - Copy from `.env.example`
 - Fill in the keys you have
-- Missing keys degrade gracefully (cascade steps with no keys are skipped)
+- Missing keys degrade gracefully (failover steps with no keys are skipped)
 
 ### Production (Vercel dashboard)
 - Add the same variables under **Settings → Environment Variables**
@@ -216,7 +216,7 @@ Best practice: rotate API keys every 3-6 months, or immediately if a leak is sus
 4. After a week, delete the old key on the provider's dashboard
 5. Remove the slot from Vercel env vars
 
-The cascade will seamlessly use whichever keys are configured without downtime.
+The failover chain will seamlessly use whichever keys are configured without downtime.
 
 ---
 

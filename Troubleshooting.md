@@ -26,12 +26,12 @@ ORDER BY n DESC;
 1. **No provider keys configured.** Check `.env.local` or Vercel env vars. `/api/admin/health` tells you which providers have keys.
 2. **All keys are invalid (401).** Test individually with curl. Revoke and regenerate any 401 keys at the provider's dashboard.
 3. **All keys are rate-limited (429).** Add more keys via the Gmail `+alias` trick. Or the user is sending at a genuinely unsustainable rate — consider edge rate limiting.
-4. **Model IDs are wrong (404).** Providers deprecate models. Check the `backend` column — if a specific backend always 404s, remove it from the cascade.
+4. **Model IDs are wrong (404).** Providers deprecate models. Check the `backend` column — if a specific backend always 404s, remove it from the failover chain.
 5. **Network issues in the deployment region.** Vercel's Edge Runtime can have transient issues reaching specific providers. Check the provider's status page.
 
 ### Fix
 
-Most often: add more keys, or remove a deprecated model from the cascade. Both are single-file edits.
+Most often: add more keys, or remove a deprecated model from the failover chain. Both are single-file edits.
 
 ---
 
@@ -80,14 +80,14 @@ ORDER BY p50;
 
 ### Common causes
 
-1. **Cascade depth exceeded for most requests.** If you're hitting step 5+ regularly, earlier steps are saturated. Remove them or add keys.
+1. **Failover depth exceeded for most requests.** If you're hitting step 5+ regularly, earlier steps are saturated. Remove them or add keys.
 2. **Provider is having a slow day.** Groq is usually 45ms; if it's 800ms, something's off upstream.
 3. **Too-cold cold-start.** Serverless functions on Vercel cold-start in ~1 second. First request after inactivity is always slow.
-4. **Running the AI classifier before the cascade.** (No longer present in current code, but if you added something similar, it adds a round-trip.)
+4. **Running the AI classifier before the failover chain.** (No longer present in current code, but if you added something similar, it adds a round-trip.)
 
 ### Fix
 
-- Reorder cascade — put the currently-fastest provider first
+- Reorder failover — put the currently-fastest provider first
 - Upgrade to Vercel Pro to reduce cold-start latency
 - Add more Groq keys if Groq is your primary and saturated
 
@@ -265,7 +265,7 @@ Your PAT doesn't have the `workflow` scope. GitHub requires it for any change to
 3. Update your git remote to use the new token:
 
 ```bash
-git remote set-url origin https://<NEW_TOKEN>@github.com/sarmakska/cascade-ai.git
+git remote set-url origin https://<NEW_TOKEN>@github.com/sarmakska/sarmalink-ai.git
 ```
 
 ---
@@ -306,7 +306,7 @@ You haven't run the migration, or you're querying a newer column on an older sch
 
 ### Fix
 
-- Run `supabase/migrations/001_cascade_ai.sql` in the Supabase SQL editor
+- Run `supabase/migrations/001_sarmalink_ai.sql` in the Supabase SQL editor
 - If you've modified the schema, add a new migration file and run it
 - Verify via `\d+ tablename` in the SQL editor
 
@@ -338,8 +338,8 @@ SELECT * FROM pg_policies WHERE tablename = 'ai_chat_sessions';
 
 ## I can't find my answer here
 
-1. Search existing [GitHub issues](https://github.com/sarmakska/cascade-ai/issues)
-2. Ask in [Discussions](https://github.com/sarmakska/cascade-ai/discussions)
+1. Search existing [GitHub issues](https://github.com/sarmakska/sarmalink-ai/issues)
+2. Ask in [Discussions](https://github.com/sarmakska/sarmalink-ai/discussions)
 3. Open a new issue with:
    - What you tried
    - What happened

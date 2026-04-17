@@ -1,6 +1,6 @@
 # Complete Setup Guide — Zero to Production
 
-A step-by-step walkthrough for anyone setting up Cascade AI from scratch. Assumes no prior experience with Next.js, Supabase, or any of the AI providers.
+A step-by-step walkthrough for anyone setting up SarmaLink-AI from scratch. Assumes no prior experience with Next.js, Supabase, or any of the AI providers.
 
 **Total time**: 45–60 minutes
 **Total cost**: £0 (everything is free tier)
@@ -32,11 +32,11 @@ If either command says "not found", install the missing tool and restart your te
 In your terminal, navigate to where you want the project to live (e.g. your Documents folder), then:
 
 ```bash
-git clone https://github.com/sarmakska/cascade-ai.git
-cd cascade-ai
+git clone https://github.com/sarmakska/sarmalink-ai.git
+cd sarmalink-ai
 ```
 
-This downloads the full project. You'll now have a `cascade-ai` folder with all the code.
+This downloads the full project. You'll now have a `sarmalink-ai` folder with all the code.
 
 ### Install dependencies
 
@@ -57,7 +57,7 @@ Supabase is your database and authentication backend. Free forever for small pro
 1. Go to **[supabase.com](https://supabase.com)** and click **Start your project**
 2. Sign in with GitHub (easiest) or email
 3. Click **New project**:
-   - **Name**: pick anything, e.g. `cascade-ai`
+   - **Name**: pick anything, e.g. `sarmalink-ai`
    - **Database password**: click the generate button — **save this somewhere safe, you might need it**
    - **Region**: pick the one closest to you
    - **Pricing plan**: Free
@@ -82,7 +82,7 @@ These will go into your `.env.local` file in Step 4.
 
 1. In your Supabase project, go to **SQL Editor** in the left sidebar
 2. Click **New query**
-3. Open the file `supabase/migrations/001_cascade_ai.sql` in your code editor
+3. Open the file `supabase/migrations/001_sarmalink_ai.sql` in your code editor
 4. Copy its entire contents and paste into the Supabase SQL editor
 5. Click **Run** (bottom right)
 6. You should see a success message. This creates the `ai_chat_sessions`, `ai_chat_usage`, `ai_events`, and `ai_user_memories` tables.
@@ -110,7 +110,7 @@ You need at least one chat provider, but more = better. The more keys you have, 
 4. Click **Create API Key** → give it a name → **Submit**
 5. Copy the key (starts with `gsk_...`) to your temporary text file
 
-This one key alone is enough to run Cascade AI. Every other provider is optional bonus capacity.
+This one key alone is enough to run SarmaLink-AI. Every other provider is optional bonus capacity.
 
 ### SambaNova (highly recommended — frontier model)
 
@@ -168,7 +168,7 @@ Needed only if you want image generation or persistent file uploads.
 6. Save the generated token
 
 For file storage (R2):
-1. Go to **R2 Object Storage → Create bucket**, name it `cascade-ai-attachments`
+1. Go to **R2 Object Storage → Create bucket**, name it `sarmalink-ai-attachments`
 2. Go to **Manage R2 API tokens → Create token**
 3. Give it Object Read & Write permission on your bucket
 4. Save: Account ID, Access Key ID, Secret Access Key, S3 endpoint URL
@@ -177,9 +177,9 @@ For file storage (R2):
 
 ## Step 4 — Create `.env.local`
 
-This file tells Cascade AI which services to connect to. It stays on your computer (and later in Vercel) but is never committed to Git.
+This file tells SarmaLink-AI which services to connect to. It stays on your computer (and later in Vercel) but is never committed to Git.
 
-In your `cascade-ai` folder:
+In your `sarmalink-ai` folder:
 
 ```bash
 cp .env.example .env.local
@@ -194,7 +194,7 @@ NEXT_PUBLIC_SUPABASE_URL="https://yourproject.supabase.co"
 NEXT_PUBLIC_SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1..."
 SUPABASE_SERVICE_ROLE_KEY="eyJhbGciOiJIUzI1..."
 GROQ_API_KEY="gsk_yourkeyhere"
-NEXT_PUBLIC_APP_NAME="Cascade AI"
+NEXT_PUBLIC_APP_NAME="SarmaLink-AI"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 ```
 
@@ -212,7 +212,7 @@ See `.env.example` in the repo — it has every variable documented with comment
 
 ## Step 5 — Run it locally
 
-In your terminal, still inside the `cascade-ai` folder:
+In your terminal, still inside the `sarmalink-ai` folder:
 
 ```bash
 npm run dev
@@ -226,7 +226,7 @@ You should see output like:
 ✓ Ready in 1.2s
 ```
 
-Open **[http://localhost:3000](http://localhost:3000)** in your browser. You should see the Cascade AI landing page.
+Open **[http://localhost:3000](http://localhost:3000)** in your browser. You should see the SarmaLink-AI landing page.
 
 ### Testing the chat
 
@@ -268,7 +268,7 @@ Once it works locally, push to production.
 If you cloned from the main repo, you need your own fork/repo to deploy:
 
 1. Go to GitHub and **create a new repository** (private or public, your choice)
-2. In your local `cascade-ai` folder:
+2. In your local `sarmalink-ai` folder:
 
 ```bash
 git remote set-url origin https://github.com/YOUR_USERNAME/YOUR_REPO.git
@@ -279,7 +279,7 @@ git push -u origin main
 
 1. Go to **[vercel.com/new](https://vercel.com/new)**
 2. Sign in with GitHub
-3. Find your cascade-ai repo → click **Import**
+3. Find your sarmalink-ai repo → click **Import**
 4. Vercel auto-detects Next.js — don't click Deploy yet
 
 ### Add environment variables
@@ -310,7 +310,7 @@ Now that you have a production URL, tell Supabase about it:
 ### (Optional) Add a custom domain
 
 1. In Vercel: **your project → Settings → Domains → Add**
-2. Enter your domain (e.g. `cascade.yourdomain.com`)
+2. Enter your domain (e.g. `failover.yourdomain.com`)
 3. Follow the DNS instructions (usually a CNAME to `cname.vercel-dns.com`)
 4. Wait for DNS propagation (5 minutes to 24 hours)
 5. SSL is auto-provisioned
@@ -357,7 +357,7 @@ If any of these fail, see [[Troubleshooting]].
 
 ---
 
-## Step 8 — Monitor the cascade
+## Step 8 — Monitor the failover chain
 
 Once in production, keep an eye on:
 
@@ -374,7 +374,7 @@ Shows per-provider success rates and dead-model detection. See [[Observability a
 **Vercel dashboard → Deployments → latest → Runtime Logs**
 
 Look for errors. Common:
-- `429` from providers means a rate limit hit — the cascade should have handled it, but check the next step succeeded
+- `429` from providers means a rate limit hit — the failover chain should have handled it, but check the next step succeeded
 - `500` errors are bugs — report them
 
 ### Supabase logs
@@ -389,12 +389,12 @@ If you have multiple users and hit rate limits, add more keys per provider.
 
 The Gmail `+alias` trick:
 
-1. Create `youraddress+cascade2@gmail.com` — Gmail treats it as your inbox
+1. Create `youraddress+failover2@gmail.com` — Gmail treats it as your inbox
 2. Sign up for Groq (or another provider) with this address
 3. Get a new API key
 4. Add it to `.env.local` and Vercel as `GROQ_API_KEY_2`
 
-Repeat up to 5 accounts per provider. The cascade automatically rotates through all keys.
+Repeat up to 5 accounts per provider. The failover chain automatically rotates through all keys.
 
 ### Providers that reward multiple keys most
 
@@ -417,17 +417,17 @@ These connect to any OpenAI-style API and work out of the box:
 - **[BetterChatGPT](https://github.com/ztjhz/BetterChatGPT)** — single-page app
 - **[Open WebUI](https://openwebui.com/)** — polished, extensible
 
-Configure them to point at `https://your-cascade.vercel.app/api/ai-chat` and you're done.
+Configure them to point at `https://your-failover.vercel.app/api/ai-chat` and you're done.
 
 ### Option B — Build your own
 
 The repo has `app/page.tsx` as a landing page. Add a `app/chat/page.tsx` with a basic chat UI. The API sends SSE events — see [[API Endpoints]] for the contract.
 
-Minimal chat UI: ~200 lines of React. The cascade does all the heavy lifting on the backend.
+Minimal chat UI: ~200 lines of React. The failover chain does all the heavy lifting on the backend.
 
 ### Option C — Fork and use someone else's fork
 
-Community forks may ship with UIs included. Check recent GitHub forks of cascade-ai.
+Community forks may ship with UIs included. Check recent GitHub forks of sarmalink-ai.
 
 ---
 
@@ -435,7 +435,7 @@ Community forks may ship with UIs included. Check recent GitHub forks of cascade
 
 If you followed all 10 steps, you now have:
 
-- A working Cascade AI deployment at your own domain
+- A working SarmaLink-AI deployment at your own domain
 - Automatic failover across multiple AI providers
 - Persistent memory, live tools, image generation (if Cloudflare configured)
 - Per-user quotas and event logging
@@ -447,11 +447,11 @@ If you followed all 10 steps, you now have:
 
 ## What to do next
 
-- **[[The Cascade Explained]]** — understand what you just deployed
+- **[[How Failover Works]]** — understand what you just deployed
 - **[[Adding a New Provider]]** — extend with more AI providers
 - **[[Adding a New Live Tool]]** — add real-world data sources (stocks, flights, etc.)
 - **[[Customizing the System Prompt]]** — change the AI's personality
-- **[[Observability and Health]]** — monitor cascade behaviour
+- **[[Observability and Health]]** — monitor failover behaviour
 - **[[Roadmap]]** — see what's coming next
 - **[[Contributing]]** — help improve the project
 
@@ -459,9 +459,9 @@ If you followed all 10 steps, you now have:
 
 ## Getting help
 
-- **[GitHub Issues](https://github.com/sarmakska/cascade-ai/issues)** — bug reports, feature requests
-- **[GitHub Discussions](https://github.com/sarmakska/cascade-ai/discussions)** — questions, show-and-tell
-- **[SECURITY.md](https://github.com/sarmakska/cascade-ai/blob/main/SECURITY.md)** — report vulnerabilities privately
+- **[GitHub Issues](https://github.com/sarmakska/sarmalink-ai/issues)** — bug reports, feature requests
+- **[GitHub Discussions](https://github.com/sarmakska/sarmalink-ai/discussions)** — questions, show-and-tell
+- **[SECURITY.md](https://github.com/sarmakska/sarmalink-ai/blob/main/SECURITY.md)** — report vulnerabilities privately
 
 ---
 

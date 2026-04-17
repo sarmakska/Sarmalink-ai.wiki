@@ -7,8 +7,8 @@ Total time: under 30 minutes. No credit card required for any provider.
 ## 1. Clone and install
 
 ```bash
-git clone https://github.com/sarmakska/cascade-ai.git
-cd cascade-ai
+git clone https://github.com/sarmakska/sarmalink-ai.git
+cd sarmalink-ai
 npm install
 ```
 
@@ -27,7 +27,7 @@ All providers offer free tiers. Sign up for as many as you can — more keys mea
 | **Tavily** | Structured web search | [app.tavily.com](https://app.tavily.com) |
 | **Cloudflare** | FLUX.2 image gen + R2 storage | [dash.cloudflare.com](https://dash.cloudflare.com) |
 
-> Pro tip: sign up with `youremail+cascade1@gmail.com`, `youremail+cascade2@gmail.com` etc. to get multiple free-tier keys per provider. Gmail treats all `+alias` addresses as the same inbox.
+> Pro tip: sign up with `youremail+failover1@gmail.com`, `youremail+failover2@gmail.com` etc. to get multiple free-tier keys per provider. Gmail treats all `+alias` addresses as the same inbox.
 
 ## 3. Configure environment
 
@@ -44,13 +44,13 @@ You only need **Supabase + one chat provider** to boot. The rest are optional ca
 Create a new Supabase project, then open the SQL editor and run:
 
 ```sql
--- Contents of supabase/migrations/001_cascade_ai.sql
+-- Contents of supabase/migrations/001_sarmalink_ai.sql
 ```
 
 This creates:
 - `ai_chat_sessions` — chat history (50 per user, oldest auto-deleted)
 - `ai_chat_usage` — per-user daily quota tracking
-- `ai_events` — observability log for cascade behaviour
+- `ai_events` — observability log for failover behaviour
 - `ai_user_memories` — persistent facts for ChatGPT-style memory
 - `ai_usage_today` — view for the admin dashboard
 
@@ -62,7 +62,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). The landing page shows the architecture. The chat itself is an API (`/api/ai-chat`) — build your own UI or connect any OpenAI-compatible chat client.
 
-## 6. Verify the cascade is working
+## 6. Verify the failover chain is working
 
 Make a test request:
 
@@ -102,5 +102,5 @@ Check the `ai_events` table in Supabase to see which provider and key served the
 ## Next steps
 
 - [[Architecture Overview]] — understand what you just deployed
-- [[Adding a New Provider]] — extend the cascade
+- [[Adding a New Provider]] — extend the failover chain
 - [[Deploying to Vercel]] — push it to production

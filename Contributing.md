@@ -1,6 +1,6 @@
-# Contributing to Cascade AI
+# Contributing to SarmaLink-AI
 
-Contributions are welcome and appreciated. This page complements the short [CONTRIBUTING.md](https://github.com/sarmakska/cascade-ai/blob/main/CONTRIBUTING.md) in the repo with more detail on how to get involved, what kinds of contributions are most valued, and the standards you'll be held to.
+Contributions are welcome and appreciated. This page complements the short [CONTRIBUTING.md](https://github.com/sarmakska/sarmalink-ai/blob/main/CONTRIBUTING.md) in the repo with more detail on how to get involved, what kinds of contributions are most valued, and the standards you'll be held to.
 
 ---
 
@@ -8,13 +8,13 @@ Contributions are welcome and appreciated. This page complements the short [CONT
 
 ### Very welcome
 
-- **New AI providers** — any OpenAI-compatible free-tier service that fits the cascade model
+- **New AI providers** — any OpenAI-compatible free-tier service that fits the failover chain model
 - **New live tools** — anything that fetches real-world data without requiring paid keys (stocks, sports scores, flight status, unit conversion, etc.)
-- **Bug fixes** — especially around edge cases in the cascade (rate limits, empty streams, malformed SSE)
+- **Bug fixes** — especially around edge cases in the failover chain (rate limits, empty streams, malformed SSE)
 - **Security hardening** — sanitization improvements, injection-pattern additions, RLS policy fixes
 - **Test coverage** — more unit tests, integration tests, property-based tests
 - **Documentation** — wiki pages, inline comments, architectural explanations
-- **Performance** — streaming optimizations, cascade latency reductions
+- **Performance** — streaming optimizations, failover latency reductions
 
 ### Welcome with discussion
 
@@ -42,18 +42,18 @@ Follow [[Quick Start]]. You'll need:
 
 ### 2. Find something to work on
 
-- **[Good first issues](https://github.com/sarmakska/cascade-ai/labels/good%20first%20issue)** — small, self-contained tasks suitable for newcomers
-- **[Help wanted](https://github.com/sarmakska/cascade-ai/labels/help%20wanted)** — specifically flagged as needing community input
-- **[Discussions](https://github.com/sarmakska/cascade-ai/discussions)** — propose your own ideas before writing code
+- **[Good first issues](https://github.com/sarmakska/sarmalink-ai/labels/good%20first%20issue)** — small, self-contained tasks suitable for newcomers
+- **[Help wanted](https://github.com/sarmakska/sarmalink-ai/labels/help%20wanted)** — specifically flagged as needing community input
+- **[Discussions](https://github.com/sarmakska/sarmalink-ai/discussions)** — propose your own ideas before writing code
 
 Or just open an issue describing what you want to build. Maintainer will typically respond within 48 hours.
 
 ### 3. Fork and branch
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/cascade-ai.git
-cd cascade-ai
-git remote add upstream https://github.com/sarmakska/cascade-ai.git
+git clone https://github.com/YOUR_USERNAME/sarmalink-ai.git
+cd sarmalink-ai
+git remote add upstream https://github.com/sarmakska/sarmalink-ai.git
 git checkout -b feat/your-change
 ```
 
@@ -171,7 +171,7 @@ test(tools): unit tests for stock ticker extraction
 1. **Does it follow the standards above?** (TypeScript, tests, docs)
 2. **Does it make the codebase simpler or more complex?** Simpler wins
 3. **Does it preserve the zero-leaks policy?** No hardcoded keys, no company-specific code
-4. **Does it introduce a new failure mode?** New cascades that can hang, new tools that can crash, etc.
+4. **Does it introduce a new failure mode?** New failovers that can hang, new tools that can crash, etc.
 5. **Is the change proportionate to the problem?** A 500-line PR to fix a typo is suspicious
 
 ### Timeline
@@ -198,7 +198,7 @@ Instead:
 
 Credited in release notes unless you prefer anonymity.
 
-See [SECURITY.md](https://github.com/sarmakska/cascade-ai/blob/main/SECURITY.md) for full details.
+See [SECURITY.md](https://github.com/sarmakska/sarmalink-ai/blob/main/SECURITY.md) for full details.
 
 ---
 
@@ -225,25 +225,25 @@ Violations can be reported to helpme@sarmalinux.com.
 
 ## FAQ for contributors
 
-### "Can I rewrite the cascade runner?"
+### "Can I rewrite the failover runner?"
 
-Probably not as an external contribution. The cascade is load-bearing and any rewrite needs extensive testing. Small improvements (new error types, better logging, additional hooks) are welcome.
+Probably not as an external contribution. The failover chain is load-bearing and any rewrite needs extensive testing. Small improvements (new error types, better logging, additional hooks) are welcome.
 
-### "Can I port Cascade AI to a different framework (SvelteKit, Nuxt, etc.)?"
+### "Can I port SarmaLink-AI to a different framework (SvelteKit, Nuxt, etc.)?"
 
 That would be a fork, not a contribution. Happy to link to good forks from the main README.
 
 ### "Can I add my product as a featured example?"
 
-Open an issue describing your use case. If it demonstrates Cascade AI in production, yes.
+Open an issue describing your use case. If it demonstrates SarmaLink-AI in production, yes.
 
 ### "Do I need to sign a CLA?"
 
 No. The MIT License covers both the project and contributions. By submitting a PR, you confirm you have the right to license the contribution under MIT.
 
-### "Can I use the Cascade AI name for my fork?"
+### "Can I use the SarmaLink-AI name for my fork?"
 
-No — the name and "Built by Sarma Linux" attribution are reserved. Your fork should have its own name. The code itself is MIT-licensed and you can do anything with it; just don't claim it's *the* Cascade AI.
+No — the name and "Built by Sarma Linux" attribution are reserved. Your fork should have its own name. The code itself is MIT-licensed and you can do anything with it; just don't claim it's *the* SarmaLink-AI.
 
 ### "What's the maintainer's bus factor?"
 
@@ -253,6 +253,6 @@ Currently 1 (Sarma Linux). That's an open risk. Contributors who show sustained 
 
 ## See also
 
-- [CONTRIBUTING.md in the repo](https://github.com/sarmakska/cascade-ai/blob/main/CONTRIBUTING.md) — canonical short version
-- [SECURITY.md](https://github.com/sarmakska/cascade-ai/blob/main/SECURITY.md) — vulnerability disclosure
+- [CONTRIBUTING.md in the repo](https://github.com/sarmakska/sarmalink-ai/blob/main/CONTRIBUTING.md) — canonical short version
+- [SECURITY.md](https://github.com/sarmakska/sarmalink-ai/blob/main/SECURITY.md) — vulnerability disclosure
 - [[FAQ]] — general project questions

@@ -2,7 +2,7 @@
 
 Tools fire **before** the AI model does. They inject real-time data (stock prices, flight times, sports scores) into the user's message context so the model has fresh information to work with.
 
-As of v1.1, Cascade AI has a proper plugin registry at `lib/tools/registry.ts`. Adding a tool is a single entry — no route handler changes.
+As of v1.1, SarmaLink-AI has a proper plugin registry at `lib/tools/registry.ts`. Adding a tool is a single entry — no route handler changes.
 
 ---
 
@@ -157,7 +157,7 @@ const providers = {
 }
 ```
 
-Then use `env().providers.alphavantage` in your tool function to get the key pool. Rotate through keys like the cascade does:
+Then use `env().providers.alphavantage` in your tool function to get the key pool. Rotate through keys like the failover chain does:
 
 ```ts
 for (const key of env().providers.alphavantage) {

@@ -1,6 +1,6 @@
 # Security and Prompt Injection
 
-Cascade AI takes prompt injection seriously. This page documents the defences in place and what you (the deploying operator) need to add on top.
+SarmaLink-AI takes prompt injection seriously. This page documents the defences in place and what you (the deploying operator) need to add on top.
 
 ---
 
@@ -17,7 +17,7 @@ Without defences, the model might obey the PDF.
 
 ---
 
-## Trust zones in Cascade AI
+## Trust zones in SarmaLink-AI
 
 Content is classified into trust zones:
 
@@ -171,7 +171,7 @@ This is **not** a substitute for proper rate limiting at the edge. For productio
 
 ## Vulnerability disclosure
 
-See [SECURITY.md](https://github.com/sarmakska/cascade-ai/blob/main/SECURITY.md).
+See [SECURITY.md](https://github.com/sarmakska/sarmalink-ai/blob/main/SECURITY.md).
 
 - Report via email, never public issue
 - 72-hour acknowledgement target

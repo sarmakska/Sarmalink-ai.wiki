@@ -2,7 +2,7 @@
 
 Four tables, one view, two migration files. This page is the full reference.
 
-Canonical SQL lives in `supabase/migrations/001_cascade_ai.sql`. Run it in the Supabase SQL editor as part of setup.
+Canonical SQL lives in `supabase/migrations/001_sarmalink_ai.sql`. Run it in the Supabase SQL editor as part of setup.
 
 ---
 
@@ -74,7 +74,7 @@ DO UPDATE SET count = ai_chat_usage.count + 1;
 
 ## `ai_events`
 
-Observability log. Every cascade step inserts a row.
+Observability log. Every failover step inserts a row.
 
 ```sql
 CREATE TABLE ai_events (
@@ -98,7 +98,7 @@ CREATE INDEX idx_ai_events_user ON ai_events(user_id, created_at DESC);
 - **`message`** — a successful streamed response completed
 - **`rate_limit`** — the provider returned 429 for this specific key
 - **`error`** — any other failure (5xx, network, empty stream, JSON parse error)
-- **`fallback`** — the cascade exhausted and a last-resort non-cascade path was tried (e.g. OpenRouter one-shot)
+- **`fallback`** — the failover chain exhausted and a last-resort non-failover path was tried (e.g. OpenRouter one-shot)
 
 ### Retention
 
@@ -238,7 +238,7 @@ This replaces the hand-maintained types with Supabase's generated ones.
 As the schema evolves, add new migration files:
 
 ```
-supabase/migrations/001_cascade_ai.sql         # initial schema
+supabase/migrations/001_sarmalink_ai.sql         # initial schema
 supabase/migrations/002_add_preferences.sql    # future
 supabase/migrations/003_team_quotas.sql        # future
 ```

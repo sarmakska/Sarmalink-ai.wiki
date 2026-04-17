@@ -9,7 +9,7 @@ The system prompt shapes how the AI behaves. This page documents what's there, h
 The main system prompt is defined as a constant in `app/api/ai-chat/route.ts`:
 
 ```ts
-const SYSTEM_PROMPT = `You are Cascade AI — a sharp, capable AI assistant...
+const SYSTEM_PROMPT = `You are SarmaLink-AI — a sharp, capable AI assistant...
 
 **Capabilities you have:**
 - Write polished professional emails...
@@ -39,7 +39,7 @@ For small adjustments, edit the constant directly.
 ### Change the AI's name
 
 ```diff
-- You are Cascade AI — a sharp, capable AI assistant...
+- You are SarmaLink-AI — a sharp, capable AI assistant...
 + You are Atlas — a sharp, capable AI assistant...
 ```
 
@@ -243,7 +243,7 @@ Query `ai_events` to compare success rates, latency, and user feedback between v
 
 ### Model-specific tuning
 
-Some models respond better to different prompt styles. Claude likes XML-tagged sections; GPT likes numbered lists; Llama likes direct instructions. If a specific model in your cascade consistently performs worse than others on identical prompts, consider a model-specific prompt override.
+Some models respond better to different prompt styles. Claude likes XML-tagged sections; GPT likes numbered lists; Llama likes direct instructions. If a specific model in your failover consistently performs worse than others on identical prompts, consider a model-specific prompt override.
 
 ---
 

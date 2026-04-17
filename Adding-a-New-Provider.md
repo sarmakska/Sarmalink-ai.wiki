@@ -1,6 +1,6 @@
 # Adding a New Provider
 
-Any AI provider that exposes an OpenAI-compatible chat completions endpoint can be added to Cascade AI in under 10 lines of code.
+Any AI provider that exposes an OpenAI-compatible chat completions endpoint can be added to SarmaLink-AI in under 10 lines of code.
 
 ---
 
@@ -90,14 +90,14 @@ export function providerKeys(provider: ProviderType): string[] {
 }
 ```
 
-### 5. Add models to one or more cascades
+### 5. Add models to one or more failovers
 
 Edit `lib/ai-models.ts`:
 
 ```ts
 smart: {
     // ...
-    cascade: [
+    failover: [
         { provider: "sambanova", model: "DeepSeek-V3.2", label: "SambaNova DeepSeek V3.2" },
         { provider: "groq", model: "openai/gpt-oss-120b", label: "Groq GPT-OSS 120B" },
         // ... existing ...
@@ -144,8 +144,8 @@ All should pass.
 
 ```bash
 git add lib/ai-models.ts lib/providers/registry.ts lib/env/validate.ts __tests__/registry.test.ts .env.example
-git commit -m "feat(providers): add Fireworks AI to cascade" \
-  -m "Fireworks offers \$1 free credit at signup. Added to the Smart cascade at step N, after the primary SambaNova/Groq engines but before the OpenRouter :free fallback pool."
+git commit -m "feat(providers): add Fireworks AI to failover" \
+  -m "Fireworks offers \$1 free credit at signup. Added to the Smart failover at step N, after the primary SambaNova/Groq engines but before the OpenRouter :free fallback pool."
 ```
 
 ---
@@ -162,19 +162,19 @@ Gemini's grounded search uses `https://generativelanguage.googleapis.com/v1beta/
 
 Anthropic's API uses a different message format (`messages` with `role: "assistant"` but also `role: "tool"`, structured content blocks, etc.). To add Claude, either:
 
-1. Use OpenRouter's Anthropic proxy (`anthropic/claude-sonnet-4` via OpenRouter) — works with the generic cascade
+1. Use OpenRouter's Anthropic proxy (`anthropic/claude-sonnet-4` via OpenRouter) — works with the generic failover
 2. Write a dedicated Anthropic adapter in `lib/providers/anthropic.ts` that translates to/from their format
 
 ### Local models (Ollama, LM Studio)
 
-Ollama is OpenAI-compatible at `http://localhost:11434/v1/chat/completions`. Add it like any other provider, but be aware that local models can be slow and will block the cascade if not rate-limited client-side.
+Ollama is OpenAI-compatible at `http://localhost:11434/v1/chat/completions`. Add it like any other provider, but be aware that local models can be slow and will block the failover chain if not rate-limited client-side.
 
 ---
 
 ## Tips
 
 - **Start with more keys.** Use the Gmail `+alias` trick to create 3-5 accounts on the same service. More keys = more rate-limit headroom.
-- **Test each key individually.** Some providers issue keys that look valid but return 401 on first use. Test with a simple curl before adding to cascade.
+- **Test each key individually.** Some providers issue keys that look valid but return 401 on first use. Test with a simple curl before adding to failover.
 - **Order by speed for Fast mode, by quality for Smart mode.** Users expect 41ms on Fast; they expect quality on Smart.
 - **Keep the `:free` fallback last.** OpenRouter `:free` models are slow and often rate-limited. They're a safety net, not primary.
 
@@ -183,5 +183,5 @@ Ollama is OpenAI-compatible at `http://localhost:11434/v1/chat/completions`. Add
 ## See also
 
 - [[Providers — how to sign up|Providers-how-to-sign-up]] — free-tier sign-up links for every provider
-- [[The Cascade Explained]] — how the runner iterates providers
+- [[How Failover Works]] — how the runner iterates providers
 - [[Environment Variables]] — reference for every env var

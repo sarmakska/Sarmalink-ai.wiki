@@ -1,13 +1,13 @@
 # Architecture Overview
 
-Cascade AI is a thin Next.js app over a modular backend. Every responsibility lives in its own module — the route handler just orchestrates.
+SarmaLink-AI is a thin Next.js app over a modular backend. Every responsibility lives in its own module — the route handler just orchestrates.
 
 ---
 
 ## Directory layout
 
 ```
-cascade-ai/
+sarmalink-ai/
 ├── app/
 │   ├── page.tsx                          # landing page
 │   └── api/
@@ -29,7 +29,7 @@ cascade-ai/
     │   └── sanitize.ts                   # prompt-injection defence
     ├── providers/
     │   ├── registry.ts                   # provider endpoints + key pools
-    │   └── cascade.ts                    # multi-provider orchestrator (the heart)
+    │   └── failover.ts                    # multi-provider orchestrator (the heart)
     ├── repositories/
     │   ├── sessions.ts                   # typed Supabase access
     │   ├── memories.ts
@@ -66,8 +66,8 @@ Memory fetched (lib/repositories/memories.ts)
 System prompt assembled
     → SYSTEM_PROMPT + dateContext + cutoffContext + memoryContext + customInstructions
     ↓
-Cascade runs (lib/providers/cascade.ts::tryCascade)
-    For each step in the mode's cascade:
+Failover runs (lib/providers/failover.ts::tryFailover)
+    For each step in the mode's failover:
         For each key in the provider's pool (rotated round-robin):
             → POST to endpoint (lib/providers/registry.ts::providerEndpoint)
             → On 429 → next key
@@ -87,15 +87,15 @@ Event logged (lib/repositories/events.ts::logEvent)
 
 ---
 
-## The cascade runner
+## The failover runner
 
-This is the load-bearing module. See `lib/providers/cascade.ts`.
+This is the load-bearing module. See `lib/providers/failover.ts`.
 
 Signature:
 
 ```ts
-async function tryCascade({
-  cascade: CascadeStep[],
+async function tryFailover({
+  failover: FailoverStep[],
   messages: ChatMessage[],
   maxTokens: number,
   encoder: TextEncoder,
@@ -136,7 +136,7 @@ Tools (exchange rates, weather, tracking) used to be 30+ lines of inline `if/els
 
 - Adding a new tool = one entry in the TOOLS array, zero route changes
 - Each tool is independently testable
-- Tool failures don't cascade to other tools
+- Tool failures don't failover to other tools
 - Tools can be disabled per-deployment by removing them from the registry
 
 ### Why typed repositories?
@@ -175,7 +175,7 @@ messages = [
   { role: "user", content: "what's the weather in milan?\n\n[TOOL RESULT — Weather]\n..." }
 ]
   ↓
-tryCascade({ cascade: MODELS.live.cascade, messages, ... })
+tryFailover({ failover: MODELS.live.failover, messages, ... })
   step 1: Gemini 2.5 Flash + Google Search
     key 1 → 200 OK → stream starts
   ↓
@@ -195,7 +195,7 @@ Event logged to ai_events
 
 ## See also
 
-- [[The Cascade Explained]] — deep dive on multi-provider failover
-- [[Adding a New Provider]] — extend the cascade
+- [[How Failover Works]] — deep dive on multi-provider failover
+- [[Adding a New Provider]] — extend the failover chain
 - [[Adding a New Live Tool]] — extend the plugin registry
 - [[Security and Prompt Injection]] — why sanitization matters

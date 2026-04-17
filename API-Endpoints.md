@@ -1,6 +1,6 @@
 # API Endpoints
 
-Full reference for every HTTP endpoint Cascade AI exposes.
+Full reference for every HTTP endpoint SarmaLink-AI exposes.
 
 All endpoints require Supabase authentication via session cookie unless noted otherwise.
 
@@ -79,7 +79,7 @@ Event types:
 
 - `401 Unauthorized` — no valid session
 - `403 Forbidden` — daily quota exhausted for this mode
-- `429 Too Many Requests` — all cascade providers exhausted
+- `429 Too Many Requests` — all failover providers exhausted
 - `500 Internal Server Error` — unexpected failure
 
 Error body:
@@ -323,13 +323,13 @@ while (true) {
 
 ## OpenAPI spec
 
-There isn't one yet. If you'd find one useful, [open an issue](https://github.com/sarmakska/cascade-ai/issues) and we'll generate one.
+There isn't one yet. If you'd find one useful, [open an issue](https://github.com/sarmakska/sarmalink-ai/issues) and we'll generate one.
 
 ---
 
 ## See also
 
 - [[Architecture Overview]]
-- [[The Cascade Explained]]
+- [[How Failover Works]]
 - [[Rate Limits and Quotas]]
 - [[Security and Prompt Injection]]

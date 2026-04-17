@@ -1,8 +1,8 @@
-# Cascade AI Wiki
+# SarmaLink-AI Wiki
 
 Open-source, multi-provider AI assistant with automatic failover. Built by [Sarma Linux](https://sarmalinux.com). MIT License.
 
-> **Source:** [github.com/sarmakska/cascade-ai](https://github.com/sarmakska/cascade-ai)
+> **Source:** [github.com/sarmakska/sarmalink-ai](https://github.com/sarmakska/sarmalink-ai)
 
 ---
 
@@ -10,7 +10,7 @@ Open-source, multi-provider AI assistant with automatic failover. Built by [Sarm
 
 Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNova runs DeepSeek V3.2 (685B parameters), Cerebras does 2,000 tokens/sec on their WSE-3 chip, Google Gemini has grounded Google Search built in. But every tier has rate limits. Hit a 429 and the app breaks.
 
-**Cascade AI chains them together.** If one engine is busy, the next fires in under 50 milliseconds. Users never see errors — they always get an answer, from whichever engine is available.
+**SarmaLink-AI chains them together.** If one engine is busy, the next fires in under 50 milliseconds. Users never see errors — they always get an answer, from whichever engine is available.
 
 ---
 
@@ -26,7 +26,7 @@ Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNov
 ### Architecture
 - [[Architecture Overview]] — request flow, modules, data flow
 - [[Architecture Diagrams]] — Mermaid diagrams of every subsystem
-- [[The Cascade Explained]] — how multi-provider failover actually works
+- [[How Failover Works]] — how multi-provider failover actually works
 - [[The 6 Modes]] — Smart, Reasoner, Live, Fast, Coder, Vision
 - [[Database Schema]] — full table definitions
 
@@ -53,18 +53,18 @@ Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNov
 
 ## Quick links
 
-- [Repository](https://github.com/sarmakska/cascade-ai)
-- [Releases](https://github.com/sarmakska/cascade-ai/releases)
-- [Issues](https://github.com/sarmakska/cascade-ai/issues)
-- [README](https://github.com/sarmakska/cascade-ai/blob/main/README.md)
-- [CONTRIBUTING](https://github.com/sarmakska/cascade-ai/blob/main/CONTRIBUTING.md)
-- [SECURITY](https://github.com/sarmakska/cascade-ai/blob/main/SECURITY.md)
-- [CHANGELOG](https://github.com/sarmakska/cascade-ai/blob/main/CHANGELOG.md)
+- [Repository](https://github.com/sarmakska/sarmalink-ai)
+- [Releases](https://github.com/sarmakska/sarmalink-ai/releases)
+- [Issues](https://github.com/sarmakska/sarmalink-ai/issues)
+- [README](https://github.com/sarmakska/sarmalink-ai/blob/main/README.md)
+- [CONTRIBUTING](https://github.com/sarmakska/sarmalink-ai/blob/main/CONTRIBUTING.md)
+- [SECURITY](https://github.com/sarmakska/sarmalink-ai/blob/main/SECURITY.md)
+- [CHANGELOG](https://github.com/sarmakska/sarmalink-ai/blob/main/CHANGELOG.md)
 
 ---
 
 ## License
 
-MIT — see [LICENSE](https://github.com/sarmakska/cascade-ai/blob/main/LICENSE).
+MIT — see [LICENSE](https://github.com/sarmakska/sarmalink-ai/blob/main/LICENSE).
 
 Built by [Sarma Linux](https://sarmalinux.com).

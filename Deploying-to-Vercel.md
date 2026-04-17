@@ -1,13 +1,13 @@
 # Deploying to Vercel
 
-Vercel is the fastest path to production. Free tier is enough for personal use; Pro ($20/mo) gives you longer function timeouts for heavy cascades.
+Vercel is the fastest path to production. Free tier is enough for personal use; Pro ($20/mo) gives you longer function timeouts for heavy failovers.
 
 ---
 
 ## 1. Fork or push the repo
 
 If you're deploying a fork:
-- Fork [github.com/sarmakska/cascade-ai](https://github.com/sarmakska/cascade-ai) to your own account
+- Fork [github.com/sarmakska/sarmalink-ai](https://github.com/sarmakska/sarmalink-ai) to your own account
 - Or clone and push to a new private repo
 
 Vercel can deploy from any Git host that supports OAuth (GitHub, GitLab, Bitbucket).
@@ -18,7 +18,7 @@ Vercel can deploy from any Git host that supports OAuth (GitHub, GitLab, Bitbuck
 
 1. Go to [vercel.com/new](https://vercel.com/new)
 2. Sign in with GitHub
-3. Click **Import** next to your cascade-ai repo
+3. Click **Import** next to your sarmalink-ai repo
 4. Vercel auto-detects Next.js — no configuration needed
 5. **Don't click Deploy yet** — you need to add env vars first
 
@@ -42,7 +42,7 @@ For the full list of required variables, see [[Environment Variables]].
 
 Click **Deploy**. First build takes 2-3 minutes.
 
-You'll get a URL like `your-project.vercel.app`. Visit it — you should see the Cascade AI landing page.
+You'll get a URL like `your-project.vercel.app`. Visit it — you should see the SarmaLink-AI landing page.
 
 ---
 
@@ -65,7 +65,7 @@ You should see the function execute and return a 401 (because you're not authent
 ## 6. Connect a custom domain
 
 1. **Vercel dashboard → your project → Settings → Domains**
-2. Click **Add** → enter your domain (e.g. `cascade.yourdomain.com`)
+2. Click **Add** → enter your domain (e.g. `failover.yourdomain.com`)
 3. Follow the DNS instructions — usually a `CNAME` to `cname.vercel-dns.com`
 4. Wait for DNS propagation (5 minutes to 48 hours depending on your registrar)
 
@@ -109,15 +109,15 @@ Or configure it to only deploy when CI passes: **Settings → Git → Ignored Bu
 
 ## Handling function timeouts
 
-Default Vercel Hobby tier has a **10-second** function timeout. A full cascade with retries can exceed this under heavy load.
+Default Vercel Hobby tier has a **10-second** function timeout. A full failover with retries can exceed this under heavy load.
 
 Options:
 
 ### Upgrade to Pro
-$20/month. Function timeout jumps to 60 seconds (300 seconds with streaming). Adequate for any cascade depth.
+$20/month. Function timeout jumps to 60 seconds (300 seconds with streaming). Adequate for any failover depth.
 
-### Shorten the cascade
-Trim the cascade in `lib/ai-models.ts` to 3-5 steps. Less provider depth but fits in 10 seconds.
+### Shorten the failover chain
+Trim the failover chain in `lib/ai-models.ts` to 3-5 steps. Less provider depth but fits in 10 seconds.
 
 ### Move to a different host
 Railway, Render, Fly.io, or a VPS have longer or no timeouts. Next.js runs unchanged on any Node-compatible host.
@@ -143,14 +143,14 @@ Polls every minute from an external uptime service (UptimeRobot, Checkly, Better
 
 ## Scaling considerations
 
-Free-tier providers impose limits. Expected capacity with default cascade:
+Free-tier providers impose limits. Expected capacity with default failover:
 
 | Users | Status |
 |---|---|
 | 1-10 | Comfortable. Default limits are generous. |
 | 10-50 | Fine with Pro tier + additional provider keys (Gmail `+alias`). |
 | 50-200 | Tight. Consider upgrading Gemini to paid tier for Live mode. |
-| 200+ | Add paid providers to the cascade (OpenAI, Anthropic) as mid-cascade fallbacks. |
+| 200+ | Add paid providers to the failover chain (OpenAI, Anthropic) as mid-failover fallbacks. |
 | 1,000+ | Rearchitect — the free-tier assumption breaks down. |
 
 ---

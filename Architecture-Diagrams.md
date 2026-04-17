@@ -1,6 +1,6 @@
 # Architecture Diagrams
 
-Visual reference for how Cascade AI fits together. All diagrams are Mermaid — GitHub renders them inline.
+Visual reference for how SarmaLink-AI fits together. All diagrams are Mermaid — GitHub renders them inline.
 
 ---
 
@@ -25,15 +25,15 @@ graph TB
     Memory --> DB1[(Supabase<br/>ai_user_memories)]
 
     Tools --> Sanitize[Sanitize Wrapper<br/>lib/prompts/sanitize.ts]
-    Sanitize --> Cascade[Cascade Runner<br/>lib/providers/cascade.ts]
+    Sanitize --> Failover[Failover Runner<br/>lib/providers/failover.ts]
 
-    Cascade -->|step 1| Groq[Groq LPU<br/>GPT-OSS 120B]
-    Cascade -->|step 2 if busy| Samba[SambaNova<br/>DeepSeek V3.2 685B]
-    Cascade -->|step 3 if busy| Cerebras[Cerebras WSE-3<br/>Qwen 3 235B]
-    Cascade -->|step 4 if busy| Gemini[Google Gemini<br/>2.5 Flash]
-    Cascade -->|step N last resort| OR[OpenRouter :free pool]
+    Failover -->|step 1| Groq[Groq LPU<br/>GPT-OSS 120B]
+    Failover -->|step 2 if busy| Samba[SambaNova<br/>DeepSeek V3.2 685B]
+    Failover -->|step 3 if busy| Cerebras[Cerebras WSE-3<br/>Qwen 3 235B]
+    Failover -->|step 4 if busy| Gemini[Google Gemini<br/>2.5 Flash]
+    Failover -->|step N last resort| OR[OpenRouter :free pool]
 
-    Cascade -->|stream tokens| Route
+    Failover -->|stream tokens| Route
     Route -->|SSE| User
 
     Route --> Events[Event Log<br/>lib/repositories/events.ts]
@@ -45,7 +45,7 @@ graph TB
     Session -.->|background| MemExtract[Memory Extractor<br/>Groq Llama 3.1 8B]
     MemExtract --> DB1
 
-    style Cascade fill:#a78bfa,color:#fff
+    style Failover fill:#a78bfa,color:#fff
     style Tools fill:#34d399,color:#fff
     style Sanitize fill:#f87171,color:#fff
     style User fill:#fbbf24,color:#000
@@ -53,7 +53,7 @@ graph TB
 
 ---
 
-## Cascade failover flow
+## Failover failover flow
 
 The heart of the system — how a single user message travels through up to 14 engines.
 
@@ -96,7 +96,7 @@ sequenceDiagram
     participant R as Route Handler
     participant S as Supabase
     participant T as Tool Registry
-    participant C as Cascade Runner
+    participant C as Failover Runner
     participant P as AI Provider
     participant R2 as Cloudflare R2
 
@@ -117,7 +117,7 @@ sequenceDiagram
     S-->>R: 5 facts
     R->>R: wrapMemories(facts)
 
-    R->>C: tryCascade(messages, cascade)
+    R->>C: tryFailover(messages, failover)
     C->>P: POST with key 1
     P-->>C: 429 rate limit
     C->>P: POST with key 2
@@ -160,7 +160,7 @@ graph LR
     Lib --> Env[env/<br/>validate.ts]
     Lib --> Providers[providers/]
     Providers --> Registry[registry.ts<br/>endpoint + keys]
-    Providers --> Cascade[cascade.ts<br/>tryCascade]
+    Providers --> Failover[failover.ts<br/>tryFailover]
     Lib --> Prompts[prompts/<br/>sanitize.ts]
     Lib --> Tools[tools/]
     Tools --> ToolsRegistry[registry.ts<br/>plugin registry]
@@ -178,7 +178,7 @@ graph LR
     Tests --> TestSanitize[sanitize.test.ts]
     Tests --> TestRegistry[registry.test.ts]
 
-    style Cascade fill:#a78bfa,color:#fff
+    style Failover fill:#a78bfa,color:#fff
     style ToolsRegistry fill:#34d399,color:#fff
     style Prompts fill:#f87171,color:#fff
 ```
@@ -294,7 +294,7 @@ graph TB
     WR2 --> Results
     WR3 --> Results
 
-    Results -->|inject into user message| Cascade[Cascade Runner]
+    Results -->|inject into user message| Failover[Failover Runner]
 
     style Registry fill:#34d399,color:#fff
     style Results fill:#a78bfa,color:#fff
@@ -370,5 +370,5 @@ graph LR
 ## See also
 
 - [[Architecture Overview]] — text-based walkthrough
-- [[The Cascade Explained]] — the runner in depth
+- [[How Failover Works]] — the runner in depth
 - [[Adding a New Provider]] — extend the system

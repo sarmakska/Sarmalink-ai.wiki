@@ -1,6 +1,6 @@
 # FAQ
 
-Common questions and gotchas. Not finding your answer? [Open an issue](https://github.com/sarmakska/cascade-ai/issues/new).
+Common questions and gotchas. Not finding your answer? [Open an issue](https://github.com/sarmakska/sarmalink-ai/issues/new).
 
 ---
 
@@ -12,10 +12,10 @@ Check the `ai_events` table in Supabase. Filter by recent `event_type = 'error'`
 
 - `401` / `403` → the key itself is invalid. Regenerate on the provider's dashboard.
 - `404` → the model ID is wrong. Providers change model names; check their latest docs.
-- `429` → legitimate rate limit. You need more keys or a different cascade order.
+- `429` → legitimate rate limit. You need more keys or a different failover order.
 - `500`, `502`, `503` → the provider is down. Not your fault.
 
-### "Does Cascade AI come with a chat UI?"
+### "Does SarmaLink-AI come with a chat UI?"
 
 No — by design. The repo ships with the API and a landing page. Build your own frontend or connect any OpenAI-compatible chat client (LibreChat, BetterChatGPT, Chatbot UI, etc.).
 
@@ -34,24 +34,24 @@ Restart `npm run dev` after changing `.env.local`. Next.js caches env at startup
 
 Yes, technically. You'd need to add them as new providers (see [[Adding a New Provider]]). But the project is designed around free-tier providers; mixing in paid providers defeats the point.
 
-If you do add paid providers, put them at the **bottom** of cascades (as last-resort fallback), not the top. Otherwise you'll burn through paid credit before your free tiers are exhausted.
+If you do add paid providers, put them at the **bottom** of failovers (as last-resort fallback), not the top. Otherwise you'll burn through paid credit before your free tiers are exhausted.
 
 ---
 
-## Cascade behaviour
+## Failover behaviour
 
 ### "Why does my response sometimes come from a different model each time?"
 
-That's the cascade working. If the primary engine is busy, the next fires automatically. The backend label under each response tells you which engine served it.
+That's the failover chain working. If the primary engine is busy, the next fires automatically. The backend label under each response tells you which engine served it.
 
-If this is undesirable (e.g. you need deterministic output for testing), set the cascade to a single step.
+If this is undesirable (e.g. you need deterministic output for testing), set the failover chain to a single step.
 
-### "Can I disable the cascade?"
+### "Can I disable the failover chain?"
 
-Yes. Define a cascade with one step:
+Yes. Define a failover with one step:
 
 ```ts
-cascade: [
+failover: [
     { provider: "groq", model: "openai/gpt-oss-120b", label: "Groq only" },
 ],
 ```
@@ -69,7 +69,7 @@ The current architecture pools keys globally. Every user's request can use any o
 If you need per-user keys (e.g. for billing), you'd need to:
 1. Store user-specific keys in Supabase
 2. Fetch them at request time
-3. Pass them into `tryCascade()` as an override
+3. Pass them into `tryFailover()` as an override
 
 ---
 
@@ -77,7 +77,7 @@ If you need per-user keys (e.g. for billing), you'd need to:
 
 ### "Why does `moonshotai/kimi-k2-instruct` return 404?"
 
-Moonshot removed Kimi K2 from Groq in early 2026. It was in earlier cascade configs. Current `lib/ai-models.ts` doesn't reference it — if you see 404s on this model, your local branch is out of date.
+Moonshot removed Kimi K2 from Groq in early 2026. It was in earlier failover configs. Current `lib/ai-models.ts` doesn't reference it — if you see 404s on this model, your local branch is out of date.
 
 ### "Why is SambaNova so much slower than Groq?"
 
@@ -126,7 +126,7 @@ Set `if (slim.length >= 4)` to `if (false)` in `lib/ai-sessions.ts::updateSessio
 ### "Does this run on Vercel's free tier?"
 
 Yes, with caveats:
-- Vercel Hobby (free) has a 10-second function timeout. Long cascades can hit this. Upgrade to Pro ($20/mo) for 60-second timeouts.
+- Vercel Hobby (free) has a 10-second function timeout. Long failovers can hit this. Upgrade to Pro ($20/mo) for 60-second timeouts.
 - Vercel Hobby has 100GB bandwidth/month. Plenty for personal use, tight for teams.
 
 ### "Can I self-host?"
@@ -146,7 +146,7 @@ Vercel: Settings → Domains → Add → follow DNS instructions. Typically a CN
 
 ### "Is prompt injection really stopped?"
 
-No. Nothing fully stops prompt injection in a concatenation-based pipeline. Cascade AI's sanitizer raises the bar substantially (wrap untrusted content, strip known patterns) but don't rely on it alone for high-stakes deployments.
+No. Nothing fully stops prompt injection in a concatenation-based pipeline. SarmaLink-AI's sanitizer raises the bar substantially (wrap untrusted content, strip known patterns) but don't rely on it alone for high-stakes deployments.
 
 Add layers:
 1. Classifier on user input
@@ -158,7 +158,7 @@ See [[Security and Prompt Injection]].
 
 ### "Can users see each other's data?"
 
-Only if Row-Level Security on your Supabase tables is misconfigured. The migration in `supabase/migrations/001_cascade_ai.sql` includes policies — double-check them after deployment.
+Only if Row-Level Security on your Supabase tables is misconfigured. The migration in `supabase/migrations/001_sarmalink_ai.sql` includes policies — double-check them after deployment.
 
 ### "What's the attack surface?"
 
@@ -215,5 +215,5 @@ Not supported out-of-the-box. Possible extensions:
 
 - [[Quick Start]]
 - [[Architecture Overview]]
-- [[The Cascade Explained]]
+- [[How Failover Works]]
 - [[Security and Prompt Injection]]

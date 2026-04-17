@@ -1,8 +1,8 @@
 # Providers — how to sign up
 
-Every provider Cascade AI supports offers a free tier. No credit card required for any of them. This page walks through signing up for each, getting your API keys, and configuring them in `.env.local`.
+Every provider SarmaLink-AI supports offers a free tier. No credit card required for any of them. This page walks through signing up for each, getting your API keys, and configuring them in `.env.local`.
 
-> Pro tip for more keys: Gmail treats `yourname+anything@gmail.com` as the same inbox. Use `yourname+cascade1@gmail.com`, `+cascade2`, `+cascade3` to create multiple accounts on the same provider for extra free-tier capacity. Just respect each provider's terms of service.
+> Pro tip for more keys: Gmail treats `yourname+anything@gmail.com` as the same inbox. Use `yourname+failover1@gmail.com`, `+failover2`, `+failover3` to create multiple accounts on the same provider for extra free-tier capacity. Just respect each provider's terms of service.
 
 ---
 
@@ -18,7 +18,7 @@ Your database and auth layer. Without this, the app won't boot.
    - Copy `Project URL` → `NEXT_PUBLIC_SUPABASE_URL`
    - Copy `anon public` key → `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - Copy `service_role` key → `SUPABASE_SERVICE_ROLE_KEY` (keep this secret)
-6. Go to **SQL Editor → New query** and paste the contents of `supabase/migrations/001_cascade_ai.sql` from the repo, then **Run**
+6. Go to **SQL Editor → New query** and paste the contents of `supabase/migrations/001_sarmalink_ai.sql` from the repo, then **Run**
 
 Free tier gives you: 500MB database, 1GB file storage, 50K monthly active users.
 
@@ -91,7 +91,7 @@ Models: `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-3-flash-preview`.
 
 ## OpenRouter (free fallback pool)
 
-Aggregates 17+ free models from multiple providers into a single API. The cascade's safety net.
+Aggregates 17+ free models from multiple providers into a single API. The failover chain's safety net.
 
 1. Go to [openrouter.ai](https://openrouter.ai)
 2. Sign in with Google or GitHub
@@ -135,7 +135,7 @@ Free tier: 10,000 neurons per day (≈100 FLUX.2 image generations).
 ### Cloudflare R2 (file storage)
 
 1. In the Cloudflare dashboard, go to **R2 Object Storage → Overview**
-2. Click **Create bucket** → name it `cascade-ai-attachments` (or whatever) → **Create**
+2. Click **Create bucket** → name it `sarmalink-ai-attachments` (or whatever) → **Create**
 3. Go to **Manage R2 API Tokens → Create API Token**
 4. Give it **Object Read & Write** permission on your bucket
 5. Copy the values:
@@ -160,7 +160,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY="eyJhbGci..."
 SUPABASE_SERVICE_ROLE_KEY="eyJhbGci..."
 
 # App metadata
-NEXT_PUBLIC_APP_NAME="Cascade AI"
+NEXT_PUBLIC_APP_NAME="SarmaLink-AI"
 NEXT_PUBLIC_APP_URL="http://localhost:3000"
 
 # Groq (primary chat)
@@ -192,7 +192,7 @@ CLOUDFLARE_API_TOKEN="your-token"
 # Cloudflare R2 (file storage)
 R2_ACCOUNT_ID="your-account-id"
 R2_ENDPOINT="https://your-account-id.r2.cloudflarestorage.com"
-R2_BUCKET_NAME="cascade-ai-attachments"
+R2_BUCKET_NAME="sarmalink-ai-attachments"
 R2_ACCESS_KEY_ID="your-access-key"
 R2_SECRET_ACCESS_KEY="your-secret-key"
 ```

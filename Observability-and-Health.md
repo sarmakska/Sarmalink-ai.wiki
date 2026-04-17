@@ -1,6 +1,6 @@
 # Observability and Health
 
-The `/api/admin/health` endpoint is your window into cascade behaviour. This page documents what it returns, how to consume it, and how to build alerts on top of it.
+The `/api/admin/health` endpoint is your window into failover behaviour. This page documents what it returns, how to consume it, and how to build alerts on top of it.
 
 ---
 
@@ -62,7 +62,7 @@ Returns JSON:
 
 ### Global
 
-- **`deadModels`** — backends with 3+ errors and zero successes. Candidates to remove from cascade.
+- **`deadModels`** — backends with 3+ errors and zero successes. Candidates to remove from failover.
 - **`summary.providersConfigured`** / `providersTotal` — how many have at least one key
 - **`summary.totalEvents24h`** — every event logged to `ai_events`
 - **`summary.totalSuccess24h`** — successful responses across all providers
@@ -145,7 +145,7 @@ From the Vercel dashboard:
 
 ## Data source
 
-All stats come from the `ai_events` table. Every cascade step (success or failure) inserts a row.
+All stats come from the `ai_events` table. Every failover step (success or failure) inserts a row.
 
 Relevant schema:
 
@@ -192,7 +192,7 @@ WHERE date > current_date - interval '30 days'
 ORDER BY date DESC, count DESC;
 ```
 
-### Cascade depth distribution — how often does the primary engine succeed vs fallback?
+### Failover depth distribution — how often does the primary engine succeed vs fallback?
 
 ```sql
 SELECT
@@ -226,9 +226,9 @@ Recommended alert thresholds:
 
 | Condition | Severity | Action |
 |---|---|---|
-| `summary.totalSuccess24h == 0` | Critical | Check the cascade is running at all |
+| `summary.totalSuccess24h == 0` | Critical | Check the failover chain is running at all |
 | Any provider `successRate < 50%` | High | Investigate provider-specific breakage |
-| `deadModels.length > 0` | Medium | Update cascade — model was deprecated |
+| `deadModels.length > 0` | Medium | Update failover — model was deprecated |
 | Median latency > 5000ms | Low | Provider is slow today; no action needed usually |
 | `totalEvents24h` drops > 80% vs prior day | Medium | User-facing issue; nobody's using the app |
 
@@ -250,6 +250,6 @@ All doable with the existing `ai_events` data.
 
 ## See also
 
-- [[The Cascade Explained]] — how events get generated
+- [[How Failover Works]] — how events get generated
 - [[Rate Limits and Quotas]] — per-user enforcement
 - [[Database Schema]] — full table definitions

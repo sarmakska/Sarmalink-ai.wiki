@@ -1,8 +1,8 @@
 # Roadmap
 
-Where Cascade AI is going. Rough priorities, not firm commitments.
+Where SarmaLink-AI is going. Rough priorities, not firm commitments.
 
-Open [an issue](https://github.com/sarmakska/cascade-ai/issues) if you want to contribute to any of these.
+Open [an issue](https://github.com/sarmakska/sarmalink-ai/issues) if you want to contribute to any of these.
 
 ---
 
@@ -10,7 +10,7 @@ Open [an issue](https://github.com/sarmakska/cascade-ai/issues) if you want to c
 
 Shipped in v1.0 and active 1.x maintenance:
 
-- ✅ Multi-provider cascade with automatic failover
+- ✅ Multi-provider failover with automatic failover
 - ✅ 6 specialised modes (Smart, Reasoner, Live, Fast, Coder, Vision)
 - ✅ Live data tools (exchange rates, weather, container tracking)
 - ✅ Image generation and editing via FLUX.2 klein
@@ -104,10 +104,10 @@ Shipped in v1.0 and active 1.x maintenance:
 
 ### Integrations
 
-- [ ] Slack / Discord bots built on Cascade AI API
+- [ ] Slack / Discord bots built on SarmaLink-AI API
 - [ ] VS Code extension (Coder mode in the editor)
 - [ ] Browser extension for in-page AI assist
-- [ ] API gateway that proxies OpenAI SDK calls to Cascade AI
+- [ ] API gateway that proxies OpenAI SDK calls to SarmaLink-AI
 
 ---
 
@@ -142,7 +142,7 @@ If you see something on the roadmap you want sooner, comment on the relevant iss
 1. **Open an issue** describing your use case and why it matters
 2. **Upvote existing issues** — the most-reacted-to ones get priority
 3. **Submit a PR** — anything you build yourself becomes part of the roadmap
-4. **Share publicly** — if Cascade AI helps your project, say so on social media or write about it
+4. **Share publicly** — if SarmaLink-AI helps your project, say so on social media or write about it
 
 ---
 
@@ -150,4 +150,4 @@ If you see something on the roadmap you want sooner, comment on the relevant iss
 
 - [[Contributing]] — how to work on roadmap items
 - [[FAQ]] — common questions about direction
-- [GitHub issues](https://github.com/sarmakska/cascade-ai/issues) — live discussion
+- [GitHub issues](https://github.com/sarmakska/sarmalink-ai/issues) — live discussion

@@ -1,22 +1,22 @@
 # Rate Limits and Quotas
 
-Cascade AI has two layers of rate limiting: provider-imposed (external, outside your control) and application-imposed (per-user daily caps, configurable).
+SarmaLink-AI has two layers of rate limiting: provider-imposed (external, outside your control) and application-imposed (per-user daily caps, configurable).
 
 ---
 
 ## Provider rate limits (external)
 
-Every AI provider enforces per-key rate limits on their own infrastructure. The cascade handles these automatically:
+Every AI provider enforces per-key rate limits on their own infrastructure. The failover chain handles these automatically:
 
 - When a key returns **429**, it's immediately skipped
 - The next key in the provider's pool is tried
-- If all keys in a pool are exhausted, the cascade moves to the next provider
+- If all keys in a pool are exhausted, the failover chain moves to the next provider
 - Users see no error — just a different engine serving the response
 
 You can't raise provider limits without paying them. What you *can* do is increase headroom:
 
 - Add more keys per provider (Gmail `+alias` trick — see [[Providers — how to sign up|Providers-how-to-sign-up]])
-- Spread load across providers (don't concentrate everything in one cascade)
+- Spread load across providers (don't concentrate everything in one failover)
 - Use cheaper/faster models for Fast mode to reduce pressure on the high-quality pool
 
 Typical free-tier numbers (approximate):
@@ -84,7 +84,7 @@ vision:   { perUserDailyLimit: 150 }
 
 ### 100+ users
 Free tiers become a constraint. Either:
-- Add paid providers to the end of cascades (OpenAI, Anthropic) as emergency fallback
+- Add paid providers to the end of failovers (OpenAI, Anthropic) as emergency fallback
 - Implement per-team quota pools (needs schema changes)
 - Move critical modes to paid tiers entirely
 
@@ -147,13 +147,13 @@ Current behaviour: the route returns a JSON error response. The UI shows a messa
 
 > You've hit your daily limit for Smart mode. Try Fast mode (5,000/day) or wait until midnight UTC.
 
-The cascade is not invoked — no API call is made, no tokens are used.
+The failover chain is not invoked — no API call is made, no tokens are used.
 
 ---
 
 ## Can users bypass the quota?
 
-No, because it's enforced server-side before the cascade fires. A malicious user cannot bypass it by:
+No, because it's enforced server-side before the failover chain fires. A malicious user cannot bypass it by:
 
 - Sending many requests in parallel — each request checks the count fresh
 - Spoofing their `user_id` — the route trusts the Supabase session, not client-supplied IDs

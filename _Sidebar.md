@@ -1,8 +1,8 @@
-### Cascade AI
+### SarmaLink-AI
 
 **Home**
 - [[Home]]
-- [GitHub](https://github.com/sarmakska/cascade-ai)
+- [GitHub](https://github.com/sarmakska/sarmalink-ai)
 
 **Getting Started**
 - [[Complete Setup Guide|Complete-Setup-Guide]] ⭐
@@ -14,7 +14,7 @@
 **Architecture**
 - [[Architecture Overview]]
 - [[Architecture Diagrams]]
-- [[The Cascade Explained]]
+- [[How Failover Works]]
 - [[The 6 Modes]]
 - [[Database Schema]]
 
