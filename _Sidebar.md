@@ -5,6 +5,7 @@
 - [GitHub](https://github.com/sarmakska/cascade-ai)
 
 **Getting Started**
+- [[Complete Setup Guide|Complete-Setup-Guide]] ⭐
 - [[Quick Start]]
 - [[Providers — how to sign up|Providers-how-to-sign-up]]
 - [[Deploying to Vercel]]
