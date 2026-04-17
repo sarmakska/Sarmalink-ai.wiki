@@ -18,20 +18,34 @@ Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNov
 
 ### Getting started
 - [[Quick Start]] — clone, install, get your keys, run locally
+- [[Providers — how to sign up]] — every free-tier provider with direct sign-up links
+- [[Deploying to Vercel]] — production deployment in under 10 minutes
+- [[Environment Variables]] — complete reference
 
-### Understanding the system
+### Architecture
 - [[Architecture Overview]] — request flow, modules, data flow
+- [[Architecture Diagrams]] — Mermaid diagrams of every subsystem
 - [[The Cascade Explained]] — how multi-provider failover actually works
 - [[The 6 Modes]] — Smart, Reasoner, Live, Fast, Coder, Vision
+- [[Database Schema]] — full table definitions
 
 ### Extending
 - [[Adding a New Provider]] — 10 lines of code
 - [[Adding a New Live Tool]] — plugin registry walkthrough
+- [[Customizing the System Prompt]] — versioning and A/B tests
 
 ### Operations
-- [[Security and Prompt Injection]] — trust boundaries, sanitization, best practices
+- [[Observability and Health]] — the admin health endpoint
+- [[Rate Limits and Quotas]] — per-user caps
+- [[Security and Prompt Injection]] — trust boundaries and defences
+- [[Troubleshooting]] — common errors and fixes
 
-### Reference
+### API
+- [[API Endpoints]] — every route with request/response shapes
+
+### Community
+- [[Contributing]] — how to get involved
+- [[Roadmap]] — where the project is going
 - [[FAQ]] — common questions and gotchas
 
 ---

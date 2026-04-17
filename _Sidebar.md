@@ -6,14 +6,32 @@
 
 **Getting Started**
 - [[Quick Start]]
-- [[Adding a New Provider]]
-- [[Adding a New Live Tool]]
+- [[Providers — how to sign up]]
+- [[Deploying to Vercel]]
+- [[Environment Variables]]
 
-**Deep Dives**
+**Architecture**
 - [[Architecture Overview]]
+- [[Architecture Diagrams]]
 - [[The Cascade Explained]]
 - [[The 6 Modes]]
-- [[Security and Prompt Injection]]
+- [[Database Schema]]
 
-**Reference**
+**Extending**
+- [[Adding a New Provider]]
+- [[Adding a New Live Tool]]
+- [[Customizing the System Prompt]]
+
+**Operations**
+- [[Observability and Health]]
+- [[Rate Limits and Quotas]]
+- [[Security and Prompt Injection]]
+- [[Troubleshooting]]
+
+**API**
+- [[API Endpoints]]
+
+**Community**
+- [[Contributing]]
+- [[Roadmap]]
 - [[FAQ]]

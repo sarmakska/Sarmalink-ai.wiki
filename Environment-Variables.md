@@ -1,0 +1,227 @@
+# Environment Variables
+
+Full reference. Every variable, what it does, what happens if you don't set it.
+
+The `.env.example` in the repo has the canonical list with inline documentation. This page gives deeper context.
+
+---
+
+## Required
+
+### `NEXT_PUBLIC_SUPABASE_URL`
+Your Supabase project URL. Looks like `https://abcdefghijklmnop.supabase.co`.
+
+Found in **Supabase dashboard → Settings → API → Project URL**.
+
+**Required:** without this, the app won't boot past the first request.
+
+### `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+The public (anonymous) API key for Supabase. Starts with `eyJhbGciOiJIUzI1...`.
+
+Used by the client-side Supabase SDK and by server code for user-scoped queries (respects RLS).
+
+**Safe to expose** — this key is designed to be public. The `NEXT_PUBLIC_` prefix is mandatory so Next.js includes it in the client bundle.
+
+### `SUPABASE_SERVICE_ROLE_KEY`
+The secret service-role key. Starts with `eyJhbGciOiJIUzI1...`.
+
+**Bypasses Row-Level Security.** Used by `supabaseAdmin` for cross-user operations (event logging, admin dashboard queries).
+
+**NEVER expose this.** Keep it server-only (no `NEXT_PUBLIC_` prefix). If it leaks, rotate it immediately in the Supabase dashboard.
+
+---
+
+## App metadata
+
+### `NEXT_PUBLIC_APP_NAME`
+Default: `Cascade AI`. Used in the `X-Title` header for OpenRouter requests.
+
+### `NEXT_PUBLIC_APP_URL`
+Default: `http://localhost:3000`. Used in the `HTTP-Referer` header for OpenRouter requests.
+
+### `NEXT_PUBLIC_COMPANY_NAME`
+Default: `Your Company`. Shown in the system prompt and UI branding. Override this to display your own company name.
+
+---
+
+## Chat providers (at least one required)
+
+### Groq
+
+```
+GROQ_API_KEY
+GROQ_API_KEY_2
+GROQ_API_KEY_3
+...
+GROQ_API_KEY_15  # up to this many
+```
+
+The loader in `lib/env/validate.ts` collects every defined key up to `_15`. You can have 1 or 15 keys — the cascade rotates through whatever you provide.
+
+**Free tier:** ~14,400 requests/day per key across all models.
+
+### SambaNova
+
+```
+SAMBANOVA_API_KEY
+SAMBANOVA_API_KEY_2
+...
+SAMBANOVA_API_KEY_8
+```
+
+**Free tier:** generous but exact limits aren't published. Gracefully 429s when exceeded.
+
+### Cerebras
+
+```
+CEREBRAS_API_KEY
+CEREBRAS_API_KEY_2
+...
+CEREBRAS_API_KEY_8
+```
+
+**Free tier:** 1M tokens/day per key.
+
+### Google Gemini
+
+```
+GOOGLE_GEMINI_API_KEY
+GOOGLE_GEMINI_API_KEY_2
+...
+GOOGLE_GEMINI_API_KEY_12
+GEMINI_CHATBOT_KEY_1
+GEMINI_CHATBOT_KEY_2
+...
+GEMINI_CHATBOT_KEY_6
+```
+
+Both naming conventions are accepted. The loader merges them into one pool.
+
+**Free tier:** 250 requests/day per project per model.
+
+### OpenRouter
+
+```
+OPENROUTER_API_KEY
+OPENROUTER_API_KEY_2
+...
+OPENROUTER_API_KEY_5
+```
+
+Used for `:free` models. Free tier depends on which specific models you invoke.
+
+---
+
+## Tavily (optional, for web search fallback)
+
+```
+TAVILY_API_KEY_1
+TAVILY_API_KEY_2
+...
+TAVILY_API_KEY_8
+```
+
+**Free tier:** 1,000 searches/month per key.
+
+If none are configured, web search falls back to DuckDuckGo HTML scraping (fragile but works).
+
+---
+
+## Cloudflare Workers AI (optional, for image generation)
+
+```
+CLOUDFLARE_ACCOUNT_ID
+CLOUDFLARE_API_TOKEN
+
+CLOUDFLARE_ACCOUNT_ID_2
+CLOUDFLARE_API_TOKEN_2
+
+CLOUDFLARE_ACCOUNT_ID_3
+CLOUDFLARE_API_TOKEN_3
+
+CLOUDFLARE_ACCOUNT_ID_4
+CLOUDFLARE_API_TOKEN_4
+```
+
+Token must be paired with the matching account ID. Mismatched pairs return 403.
+
+**Free tier:** 10,000 neurons/day per account (≈100 FLUX.2 image generations).
+
+If none are configured, image generation is disabled (the endpoint returns 503).
+
+---
+
+## Cloudflare R2 (optional, for file storage)
+
+```
+R2_ACCOUNT_ID
+R2_ENDPOINT
+R2_BUCKET_NAME
+R2_ACCESS_KEY_ID
+R2_SECRET_ACCESS_KEY
+```
+
+If R2 isn't configured, file uploads and generated image persistence don't work — but the app still boots. Attachments are stored in-memory only for the duration of the request.
+
+**Free tier:** 10GB storage, unlimited egress.
+
+---
+
+## How the loader works
+
+`lib/env/validate.ts` runs once per process and caches the result:
+
+```ts
+const env = loadEnv()
+// env.providers.groq = ['gsk_...', 'gsk_...']
+// env.providers.cloudflare = [{ accountId, token }, ...]
+// env.r2 = { endpoint, bucket, accessKeyId, secretAccessKey } | null
+```
+
+Keys are filtered out if:
+- They're empty
+- They contain the substring `placeholder` (to avoid booting with dummy values from `.env.example`)
+- They're not defined at all
+
+If zero chat provider keys are configured in production, the loader logs a warning but doesn't crash. The landing page still renders. The chat endpoint returns an error.
+
+---
+
+## Development vs Production
+
+### Local development (`.env.local`)
+- Copy from `.env.example`
+- Fill in the keys you have
+- Missing keys degrade gracefully (cascade steps with no keys are skipped)
+
+### Production (Vercel dashboard)
+- Add the same variables under **Settings → Environment Variables**
+- Scope: Production + Preview + Development (for consistent behaviour)
+- Mark secret values as **Sensitive** for encryption at rest
+
+### CI (GitHub Actions)
+- Build step uses placeholder Supabase URLs to avoid booting into a real project
+- Tests don't make real network calls — they only exercise the routing and sanitization logic
+- No secrets need to be configured in GitHub Actions
+
+---
+
+## Rotating keys
+
+Best practice: rotate API keys every 3-6 months, or immediately if a leak is suspected.
+
+1. Generate a new key on the provider's dashboard
+2. Add it to Vercel env vars as the new primary (e.g. `GROQ_API_KEY`)
+3. Shift the old key to a fallback slot (e.g. `GROQ_API_KEY_2`)
+4. After a week, delete the old key on the provider's dashboard
+5. Remove the slot from Vercel env vars
+
+The cascade will seamlessly use whichever keys are configured without downtime.
+
+---
+
+## See also
+
+- [[Quick Start]]
+- [[Providers — how to sign up]]
+- [[Deploying to Vercel]]
