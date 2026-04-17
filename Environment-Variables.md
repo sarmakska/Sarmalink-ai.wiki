@@ -223,5 +223,5 @@ The cascade will seamlessly use whichever keys are configured without downtime.
 ## See also
 
 - [[Quick Start]]
-- [[Providers — how to sign up]]
+- [[Providers — how to sign up|Providers-how-to-sign-up]]
 - [[Deploying to Vercel]]

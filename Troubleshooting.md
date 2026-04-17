@@ -115,7 +115,7 @@ Not base64 data URLs.
 
 ### Fix
 
-- Configure R2 (see [[Providers — how to sign up]])
+- Configure R2 (see [[Providers — how to sign up|Providers-how-to-sign-up]])
 - Extend the signed URL lifetime in `lib/ai-sessions.ts::persistImages` if 7 days is too short
 - Implement a URL refresh endpoint — when a client sees a 403, request a fresh signed URL
 

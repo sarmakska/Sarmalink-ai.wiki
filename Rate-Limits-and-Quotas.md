@@ -15,7 +15,7 @@ Every AI provider enforces per-key rate limits on their own infrastructure. The 
 
 You can't raise provider limits without paying them. What you *can* do is increase headroom:
 
-- Add more keys per provider (Gmail `+alias` trick — see [[Providers — how to sign up]])
+- Add more keys per provider (Gmail `+alias` trick — see [[Providers — how to sign up|Providers-how-to-sign-up]])
 - Spread load across providers (don't concentrate everything in one cascade)
 - Use cheaper/faster models for Fast mode to reduce pressure on the high-quality pool
 

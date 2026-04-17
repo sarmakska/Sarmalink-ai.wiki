@@ -182,6 +182,6 @@ Ollama is OpenAI-compatible at `http://localhost:11434/v1/chat/completions`. Add
 
 ## See also
 
-- [[Providers — how to sign up]] — free-tier sign-up links for every provider
+- [[Providers — how to sign up|Providers-how-to-sign-up]] — free-tier sign-up links for every provider
 - [[The Cascade Explained]] — how the runner iterates providers
 - [[Environment Variables]] — reference for every env var

@@ -6,7 +6,7 @@
 
 **Getting Started**
 - [[Quick Start]]
-- [[Providers — how to sign up]]
+- [[Providers — how to sign up|Providers-how-to-sign-up]]
 - [[Deploying to Vercel]]
 - [[Environment Variables]]
 
