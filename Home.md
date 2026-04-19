@@ -17,7 +17,8 @@ Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNov
 ## Navigation
 
 ### Getting started
-- ⭐ **[[Complete Setup Guide|Complete-Setup-Guide]]** — zero to production in 45 minutes
+- ⭐ **[[AI-Assisted Setup]]** — let AI set it up for you in 15 minutes (recommended)
+- [[Complete Setup Guide|Complete-Setup-Guide]] — manual setup, zero to production in 45 minutes
 - [[Quick Start]] — abbreviated version for experienced devs
 - [[Providers — how to sign up|Providers-how-to-sign-up]] — every free-tier provider with direct sign-up links
 - [[Deploying to Vercel]] — production deployment in under 10 minutes
