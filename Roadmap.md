@@ -2,13 +2,15 @@
 
 Where SarmaLink-AI is going. Rough priorities, not firm commitments.
 
+> 📝 **For scoped contributor tasks with acceptance criteria, see [`docs/OPEN-ISSUES.md`](https://github.com/sarmakska/sarmalink-ai/blob/main/docs/OPEN-ISSUES.md)** — the canonical list of what's open for PRs, graded by difficulty (`good first issue` / `help wanted` / `refactor`).
+
 Open [an issue](https://github.com/sarmakska/sarmalink-ai/issues) if you want to contribute to any of these.
 
 ---
 
 ## Now (v1.x)
 
-Shipped in v1.0 and active 1.x maintenance:
+Shipped in v1.0 and v1.1.0 (2026-04-20):
 
 - ✅ Multi-provider failover with automatic failover
 - ✅ 6 specialised modes (Smart, Reasoner, Live, Fast, Coder, Vision)
@@ -22,9 +24,17 @@ Shipped in v1.0 and active 1.x maintenance:
 - ✅ Branch protection and PR workflow
 - ✅ Typed repository layer (zero `as any` in data path)
 - ✅ Prompt injection sanitization
-- ✅ Observability endpoint (`/api/admin/health`)
+- ✅ Observability endpoint (`/api/admin/health`) — now with per-step `fallbackUsage` metrics (v1.1.0)
 - ✅ Plugin registry for tools
-- ✅ Vitest test harness with 40+ unit tests
+- ✅ Vitest test harness — 110 tests (v1.1.0)
+- ✅ **OpenAI-compatible proxy at `/api/v1/chat/completions`** (v1.1.0) — Cursor, VS Code AI, AnythingLLM all work as OpenAI clients
+- ✅ **GitHub Models provider** (v1.1.0) — `o3-mini`, `gpt-4o`, `gpt-4o-mini`, Mistral Large 2 via a GitHub PAT
+- ✅ **Cohere Command R+ provider** (v1.1.0)
+- ✅ **Mistral La Plateforme provider** (v1.1.0) — Codestral + Pixtral-12B
+- ✅ **Ollama local fallback** (v1.1.0) — last step of every cloud failover
+- ✅ **Supabase CLI bootstrap** (v1.1.0) — `npx supabase db push`
+- ✅ **Failover integration tests** (v1.1.0) — 6 tests covering 429, 5xx, throws, `<think>` routing
+- ✅ **Silent tool failures surfaced** (v1.1.0) — revoked keys now visible on `/api/admin/health`
 
 ---
 

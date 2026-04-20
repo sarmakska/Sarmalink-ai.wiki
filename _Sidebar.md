@@ -3,6 +3,7 @@
 **Home**
 - [[Home]]
 - [GitHub](https://github.com/sarmakska/sarmalink-ai)
+- [[Release Notes v1.1.0|Release-Notes-v1.1.0]] 🆕
 
 **Getting Started**
 - [[Complete Setup Guide|Complete-Setup-Guide]] ⭐

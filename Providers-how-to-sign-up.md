@@ -89,6 +89,72 @@ Models: `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-3-flash-preview`.
 
 ---
 
+## GitHub Models — `o3-mini`, `gpt-4o`, `gpt-4o-mini`, Mistral Large 2 (v1.1.0+)
+
+OpenAI's flagships — for free — backed by your GitHub Personal Access Token.
+
+1. Go to [github.com/settings/tokens](https://github.com/settings/tokens)
+2. Click **Generate new token → Generate new token (classic)**
+3. Name it "SarmaLink-AI — GitHub Models", expiration as you prefer, **no scopes needed** for public models
+4. Click **Generate token**
+5. Copy the token (starts with `ghp_...`) → `GITHUB_MODELS_TOKEN`
+
+Free tier: generous daily quota tied to your GitHub account, rate-limited per model. Add `GITHUB_MODELS_TOKEN_2`, `_3`, `_4` if you want even more headroom by rotating through multiple accounts.
+
+**Wired into:** Reasoner step 1 (`o3-mini`), Smart fallback (`gpt-4o`), Fast fallback (`gpt-4o-mini`).
+
+---
+
+## Cohere — Command R+ (v1.1.0+)
+
+Top of LMSYS Chatbot Arena. Excellent tool-use adherence.
+
+1. Go to [cohere.com](https://cohere.com) → **Sign up** (free)
+2. After signing in, go to [dashboard.cohere.com/api-keys](https://dashboard.cohere.com/api-keys)
+3. Click **+ New Trial key** → name it "SarmaLink-AI" → copy it → `COHERE_API_KEY`
+
+Free tier: ~1,000 calls per month on the trial tier — rate-limited per minute, but plenty for personal/demo use.
+
+**Wired into:** Smart step 2 and Live step 2 (`command-r-plus-08-2024`).
+
+---
+
+## Mistral La Plateforme — Codestral + Pixtral (v1.1.0+)
+
+Specialists: Codestral for code (80+ languages, FIM, repo-level refactors). Pixtral-12B for vision/OCR.
+
+1. Go to [console.mistral.ai](https://console.mistral.ai)
+2. Sign up with Google or email
+3. Go to **API Keys** → **Create new key** → name it "SarmaLink-AI" → copy → `MISTRAL_API_KEY`
+4. Add billing info if prompted — the free la-plateforme tier won't charge you, but Mistral requires a billing profile
+
+Free tier: la-plateforme free tier covers Codestral and Pixtral usage at reasonable daily limits.
+
+**Wired into:** Coder step 2 (`codestral-latest`), Vision fallback (`pixtral-12b-2409`).
+
+---
+
+## Ollama — local fallback (v1.1.0+)
+
+Runs locally on your machine. The failover's last-resort safety net: answers even when every cloud provider is rate-limited AND the internet drops.
+
+1. Download Ollama: [ollama.com/download](https://ollama.com/download) (macOS, Linux, Windows)
+2. Run `ollama serve` (it usually starts automatically after install)
+3. Pull the models SarmaLink falls back to:
+   ```bash
+   ollama pull llama3.1:8b
+   ollama pull qwen2.5-coder:7b
+   ```
+4. Set `OLLAMA_URL=http://localhost:11434` in `.env.local`
+
+Free: it's your machine. 🙂
+
+**Wired into:** final step of every mode (except Vision — local vision models are rare and tend to be heavy).
+
+Leave `OLLAMA_URL` unset to disable entirely — no impact on cloud-only deployments.
+
+---
+
 ## OpenRouter (free fallback pool)
 
 Aggregates 17+ free models from multiple providers into a single API. The failover chain's safety net.

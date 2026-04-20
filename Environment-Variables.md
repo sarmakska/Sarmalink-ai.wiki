@@ -110,6 +110,85 @@ OPENROUTER_API_KEY_5
 
 Used for `:free` models. Free tier depends on which specific models you invoke.
 
+### GitHub Models (v1.1.0+)
+
+```
+GITHUB_MODELS_TOKEN
+GITHUB_MODELS_TOKEN_2
+...
+GITHUB_MODELS_TOKEN_4
+```
+
+A GitHub classic PAT — no scopes required for public models. Endpoint: `https://models.inference.ai.azure.com/chat/completions`.
+
+**Models exposed:** `o3-mini` (Reasoner step 1), `gpt-4o` (Smart fallback), `gpt-4o-mini` (Fast fallback), `Mistral Large 2`.
+
+**Free tier:** generous developer quota tied to your GitHub account. Rate limits apply per model.
+
+Sign up: [github.com/settings/tokens](https://github.com/settings/tokens) → "Generate new token (classic)" → no scopes needed.
+
+### Cohere (v1.1.0+)
+
+```
+COHERE_API_KEY
+COHERE_API_KEY_2
+...
+COHERE_API_KEY_4
+```
+
+Routed via Cohere's OpenAI-compatibility shim at `https://api.cohere.com/compatibility/v1/chat/completions`.
+
+**Models exposed:** `command-r-plus-08-2024` (top of LMSYS Arena, excellent tool use) — slotted into Smart step 2 and Live step 2.
+
+**Free tier:** ~1,000 calls/month on the developer trial tier.
+
+Sign up: [dashboard.cohere.com/api-keys](https://dashboard.cohere.com/api-keys).
+
+### Mistral La Plateforme (v1.1.0+)
+
+```
+MISTRAL_API_KEY
+MISTRAL_API_KEY_2
+...
+MISTRAL_API_KEY_4
+```
+
+Pure OpenAI-compatible. Endpoint: `https://api.mistral.ai/v1/chat/completions`.
+
+**Models exposed:** `codestral-latest` (80+ languages, FIM, slotted into Coder step 2) and `pixtral-12b-2409` (Vision fallback).
+
+**Free tier:** free development tier on la-plateforme.
+
+Sign up: [console.mistral.ai](https://console.mistral.ai).
+
+### Ollama — local fallback (v1.1.0+)
+
+```
+OLLAMA_URL=http://localhost:11434
+```
+
+Set `OLLAMA_URL` to point at a running Ollama instance (defaults to `http://localhost:11434`). If the env var is unset, the Ollama step is silently skipped — no impact on cloud-only deployments.
+
+**Models expected:** by default the failover uses `llama3.1:8b` (smart/fast/reasoner) and `qwen2.5-coder:7b` (coder). Pull whichever you want with `ollama pull <model>`.
+
+**Free tier:** it's your machine. 🙂
+
+Sign up / install: [ollama.com/download](https://ollama.com/download).
+
+Ollama is the final step in every cloud failover. The engine still answers if every cloud provider is rate-limited AND the internet drops.
+
+---
+
+## OpenAI-compatible proxy (v1.1.0+)
+
+```
+ENABLE_OPENAI_PROXY=true
+```
+
+When set to `true`, exposes `/api/v1/chat/completions` as an OpenAI-compatible drop-in endpoint. Any non-empty bearer token is accepted — protect behind a firewall or reverse proxy in production. See [[API Endpoints]] for the full spec.
+
+Leave unset (or any value other than `"true"`) to keep the route returning 404.
+
 ---
 
 ## Tavily (optional, for web search fallback)

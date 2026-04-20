@@ -274,7 +274,119 @@ See [[Observability and Health]] for the full schema.
 
 ### Access control
 
-Requires authenticated session. Add your own admin role check — the endpoint doesn't check by default.
+Requires authenticated session. Admin check via `ADMIN_USER_IDS` or `ADMIN_EMAILS` env vars — if unset the endpoint only requires auth. Add either in production.
+
+Response schema (as of v1.1.0) now includes `fallbackUsage` per mode with `stepWinners`, `stepDepthHistogram` (`step1` / `step2to3` / `step4plus`), and `failureRate`. See [[Observability and Health]] for field meanings.
+
+---
+
+## `POST /api/v1/chat/completions` — OpenAI-compatible proxy (v1.1.0+)
+
+Drop-in replacement for `api.openai.com/v1/chat/completions`. Lets third-party tools (Cursor, VS Code AI plugins, AnythingLLM, any OpenAI SDK) use your SarmaLink deployment as their OpenAI backend.
+
+**Opt-in only** — the route returns 404 unless `ENABLE_OPENAI_PROXY=true` is set.
+
+### Auth
+
+```
+Authorization: Bearer <any-non-empty-token>
+```
+
+The proxy accepts any non-empty bearer. Protect the endpoint behind a firewall or reverse-proxy layer before enabling it in production.
+
+### Request
+
+```http
+POST /api/v1/chat/completions
+Authorization: Bearer any-token
+Content-Type: application/json
+```
+
+Body (standard OpenAI chat-completions shape):
+
+```json
+{
+  "model": "gpt-4o",
+  "messages": [
+    { "role": "user", "content": "Hello" }
+  ],
+  "stream": true,
+  "max_tokens": 512,
+  "temperature": 0.7
+}
+```
+
+### Model mapping
+
+The `model` field is mapped heuristically to a SarmaLink mode — you don't need to know SarmaLink's internal model names:
+
+| Contains substring | Routes to mode |
+|---|---|
+| `code`, `coder`, `codestral` | Coder |
+| `reason`, `o1`, `o3`, `think` | Reasoner |
+| `vision`, `pixtral`, `scout` | Vision |
+| `flash`, `fast`, `mini`, `8b` | Fast |
+| anything else (`gpt-4o`, `claude-*`, etc.) | Smart |
+
+### Response — streaming
+
+`Content-Type: text/event-stream` with standard OpenAI chunks:
+
+```
+data: {"id":"chatcmpl-xxx","object":"chat.completion.chunk","created":1713600000,"model":"gpt-4o","choices":[{"index":0,"delta":{"content":"Hi"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-xxx","object":"chat.completion.chunk","created":1713600000,"model":"gpt-4o","choices":[{"index":0,"delta":{"content":" there"},"finish_reason":null}]}
+
+data: {"id":"chatcmpl-xxx","object":"chat.completion.chunk","created":1713600000,"model":"gpt-4o","choices":[{"index":0,"delta":{},"finish_reason":"stop"}]}
+
+data: [DONE]
+```
+
+SarmaLink-native `thinking` and `backend` events are filtered out so standard OpenAI clients see only visible tokens.
+
+### Response — non-streaming (`stream: false`)
+
+Returns a single JSON body matching OpenAI spec:
+
+```json
+{
+  "id": "chatcmpl-xxx",
+  "object": "chat.completion",
+  "created": 1713600000,
+  "model": "gpt-4o",
+  "choices": [
+    { "index": 0, "message": { "role": "assistant", "content": "Hi there" }, "finish_reason": "stop" }
+  ],
+  "usage": { "prompt_tokens": 0, "completion_tokens": 12, "total_tokens": 12 }
+}
+```
+
+Prompt-token counting is out of scope for v1.1.0 — `prompt_tokens` is always 0.
+
+### Errors
+
+- `404 Not Found` — `ENABLE_OPENAI_PROXY` is not `"true"`
+- `401 Unauthorized` — Authorization header missing or bearer empty
+- `503 Service Unavailable` — all providers exhausted. Body follows OpenAI error shape:
+
+  ```json
+  { "error": { "message": "All providers exhausted", "type": "service_unavailable", "code": "provider_exhausted" } }
+  ```
+
+### Curl example
+
+```bash
+curl https://your-deploy.vercel.app/api/v1/chat/completions \
+  -H "Authorization: Bearer any-token" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"gpt-4o","messages":[{"role":"user","content":"hi"}],"stream":true}'
+```
+
+### Use cases
+
+- Point Cursor at your deploy as a custom OpenAI endpoint — get zero-cost frontier AI inside your editor
+- Configure AnythingLLM with the proxy URL and any bearer — instant local-first RAG stack
+- Drop-in replacement in any `openai` Python/JS SDK by changing `base_url`
 
 ---
 

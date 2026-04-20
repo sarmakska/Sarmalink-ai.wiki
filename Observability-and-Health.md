@@ -16,7 +16,7 @@ Returns JSON:
 ```json
 {
   "ok": true,
-  "timestamp": "2026-04-17T22:44:56.789Z",
+  "timestamp": "2026-04-20T22:44:56.789Z",
   "providers": [
     {
       "provider": "groq",
@@ -30,11 +30,23 @@ Returns JSON:
         "successRate": 95.3,
         "medianLatencyMs": 187
       }
-    },
-    ...
+    }
   ],
   "deadModels": [
     "Groq moonshotai/kimi-k2-instruct"
+  ],
+  "fallbackUsage": [
+    {
+      "modelId": "smart",
+      "totalSuccesses": 842,
+      "stepWinners": [
+        { "backendLabel": "SambaNova DeepSeek V3.2", "wins": 687, "percentage": 81.6 },
+        { "backendLabel": "Groq GPT-OSS 120B",        "wins": 113, "percentage": 13.4 },
+        { "backendLabel": "Cerebras Qwen 3 235B",     "wins": 42,  "percentage": 5.0 }
+      ],
+      "stepDepthHistogram": { "step1": 687, "step2to3": 113, "step4plus": 42 },
+      "failureRate": 2.1
+    }
   ],
   "summary": {
     "providersConfigured": 5,
@@ -59,6 +71,25 @@ Returns JSON:
 - **`last24h.error`** — count of all other errors (5xx, network, parse failures)
 - **`last24h.successRate`** — `success / total * 100` (percentage, one decimal place)
 - **`last24h.medianLatencyMs`** — time to first token, median across successful requests
+
+### Per mode — `fallbackUsage` (added v1.1.0)
+
+One entry per `ModelId` (`smart`, `reasoner`, `live`, `fast`, `coder`, `vision`, `auto`). Use it to see **which failover step is actually answering** your production traffic.
+
+- **`modelId`** — mode identifier
+- **`totalSuccesses`** — count of `event_type='message'` events for this mode in the last 24h
+- **`stepWinners`** — per-backend success counts sorted descending, with percentage of total successes (1 decimal)
+- **`stepDepthHistogram`** — wins bucketed by step position in the mode's failover array:
+  - `step1` — the primary provider answered
+  - `step2to3` — failed over once or twice
+  - `step4plus` — failed over three or more times (serious degradation)
+- **`failureRate`** — `errors / (errors + successes)` as a 0–100 percentage, 1 decimal
+
+**How to read it:**
+- Healthy state: `step1` dominates, `step4plus` near zero, `failureRate` < 5
+- Primary degrading: `step1` drops, `step2to3` rises, `failureRate` creeps up
+- Chain exhausting: `step4plus` rises, `deadModels` list grows, `failureRate` > 20
+- If a specific `stepWinners[0].backendLabel` appears in `deadModels`, that primary is broken — investigate its API key or model deprecation
 
 ### Global
 

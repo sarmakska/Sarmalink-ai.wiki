@@ -1,6 +1,8 @@
 # SarmaLink-AI Wiki
 
-Open-source, multi-provider AI assistant with automatic failover. Built by [Sarma Linux](https://sarmalinux.com). MIT License.
+Open-source, multi-provider AI backend with automatic failover. Built by [Sarma Linux](https://sarmalinux.com). MIT License.
+
+> 🚀 **v1.1.0 shipped on 2026-04-20** — OpenAI-compatible proxy at `/api/v1/chat/completions`, four new free-tier providers (GitHub Models · Cohere · Mistral · Ollama), per-step fallback metrics, 110 tests green. See [[Release Notes v1.1.0|Release-Notes-v1.1.0]] for details.
 
 > **Source:** [github.com/sarmakska/sarmalink-ai](https://github.com/sarmakska/sarmalink-ai)
 
@@ -8,9 +10,9 @@ Open-source, multi-provider AI assistant with automatic failover. Built by [Sarm
 
 ## Why this exists
 
-Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNova runs DeepSeek V3.2 (685B parameters), Cerebras does 2,000 tokens/sec on their WSE-3 chip, Google Gemini has grounded Google Search built in. But every tier has rate limits. Hit a 429 and the app breaks.
+Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNova runs DeepSeek V3.2 (685B parameters), Cerebras does 2,000 tokens/sec on their WSE-3 chip, Google Gemini has grounded Google Search built in, GitHub Models serves o3-mini and GPT-4o for free. But every tier has rate limits. Hit a 429 and the app breaks.
 
-**SarmaLink-AI chains them together.** If one engine is busy, the next fires in under 50 milliseconds. Users never see errors — they always get an answer, from whichever engine is available.
+**SarmaLink-AI chains them together.** If one engine is busy, the next fires in under 50 milliseconds. Users never see errors — they always get an answer, from whichever engine is available. Ollama is the final step on every mode so the engine still answers when the internet drops.
 
 ---
 
@@ -47,7 +49,8 @@ Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNov
 
 ### Community
 - [[Contributing]] — how to get involved
-- [[Roadmap]] — where the project is going
+- [[Roadmap]] — where the project is going — and see [`docs/OPEN-ISSUES.md`](https://github.com/sarmakska/sarmalink-ai/blob/main/docs/OPEN-ISSUES.md) for scoped contributor tasks
+- [[Release Notes v1.1.0|Release-Notes-v1.1.0]]
 - [[FAQ]] — common questions and gotchas
 
 ---
@@ -56,11 +59,13 @@ Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNov
 
 - [Repository](https://github.com/sarmakska/sarmalink-ai)
 - [Releases](https://github.com/sarmakska/sarmalink-ai/releases)
+- [Latest release — v1.1.0](https://github.com/sarmakska/sarmalink-ai/releases/tag/v1.1.0)
 - [Issues](https://github.com/sarmakska/sarmalink-ai/issues)
+- [Open contributor tasks](https://github.com/sarmakska/sarmalink-ai/blob/main/docs/OPEN-ISSUES.md)
 - [README](https://github.com/sarmakska/sarmalink-ai/blob/main/README.md)
+- [CHANGELOG](https://github.com/sarmakska/sarmalink-ai/blob/main/CHANGELOG.md)
 - [CONTRIBUTING](https://github.com/sarmakska/sarmalink-ai/blob/main/CONTRIBUTING.md)
 - [SECURITY](https://github.com/sarmakska/sarmalink-ai/blob/main/SECURITY.md)
-- [CHANGELOG](https://github.com/sarmakska/sarmalink-ai/blob/main/CHANGELOG.md)
 
 ---
 
