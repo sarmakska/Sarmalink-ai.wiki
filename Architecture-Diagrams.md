@@ -13,7 +13,11 @@ graph TB
 
     Route --> Auth[Supabase Auth<br/>verify session]
     Auth -->|user.id| Quota[Quota Check<br/>ai_chat_usage]
-    Quota --> Router[Auto-Router<br/>lib/ai-models.ts]
+    Quota --> AutoRoute[Plugin Auto-Router<br/>lib/services/plugin-autorouter.ts]
+    AutoRoute -->|matched + enabled| Plugins[(Cross-Repo Plugin<br/>Registry<br/>lib/plugins/index.ts)]
+    Plugins -.->|invoke| Sibling[Sibling repo HTTP<br/>voice / orch / eval / rag / ocr]
+    Sibling -.->|reply| Route
+    AutoRoute -->|no match / off| Router[Mode Auto-Router<br/>lib/ai-models.ts]
     Router -->|mode selected| Tools[Tool Orchestrator<br/>lib/tools/run.ts]
 
     Tools --> Registry[(Tool Registry<br/>lib/tools/registry.ts)]
@@ -367,8 +371,80 @@ graph LR
 
 ---
 
+## Plugin auto-routing (pre-LLM)
+
+```mermaid
+flowchart TD
+    Msg([User message])
+    Msg --> Gate{ENABLE_PLUGIN_<br/>AUTOROUTE?}
+    Gate -->|no| LLM([Normal LLM path])
+    Gate -->|yes| Rules{Match keyword rule?}
+
+    Rules -->|research / investigate| AO[agent-orchestrator]
+    Rules -->|transcribe / voice loop| VA[voice-agent-starter]
+    Rules -->|run eval / benchmark| ER[ai-eval-runner]
+    Rules -->|orchestrate / multi-agent| AO
+    Rules -->|ingest pdf / rag over| RAG[rag-over-pdf]
+    Rules -->|scan / parse receipt| OCR[receipt-scanner]
+    Rules -->|none| LLM
+
+    AO --> Check{Plugin enabled?<br/>endpoint env set}
+    VA --> Check
+    ER --> Check
+    RAG --> Check
+    OCR --> Check
+
+    Check -->|no| LLM
+    Check -->|yes| Invoke[POST endpoint<br/>body: message + prompt]
+    Invoke -->|2xx| Synth([Synthetic assistant reply<br/>no LLM tokens spent])
+    Invoke -->|non-2xx / exception| LLM
+
+    style Synth fill:#4ade80,color:#000
+    style LLM fill:#fbbf24,color:#000
+    style Rules fill:#a78bfa,color:#fff
+```
+
+---
+
+## Manus webhook persistence
+
+```mermaid
+sequenceDiagram
+    participant Caller
+    participant API as /api/v1/manus
+    participant Manus as Manus API
+    participant WH as /api/v1/manus/webhook
+    participant DB as Supabase<br/>manus_tasks
+    participant Get as /api/v1/manus/tasks/:id
+
+    Caller->>API: POST {prompt}
+    API->>Manus: dispatch task
+    Manus-->>API: { id }
+    API-->>Caller: 202 { id }
+
+    Note over Manus: agent runs
+
+    Manus->>WH: POST result + x-manus-signature
+    WH->>WH: HMAC-SHA256 verify<br/>(timingSafeEqual)
+    alt signature valid
+        WH->>DB: upsertManusTask(id, status,<br/>output, artifacts)
+        WH-->>Manus: 200 { received, id }
+    else invalid
+        WH-->>Manus: 401 invalid signature
+    end
+
+    Caller->>Get: GET id
+    Get->>DB: select where id
+    DB-->>Get: row
+    Get-->>Caller: 200 { id, status,<br/>output, artifacts,<br/>received_at, updated_at }
+```
+
+---
+
 ## See also
 
 - [[Architecture Overview]] — text-based walkthrough
 - [[How Failover Works]] — the runner in depth
+- [[Plugin Auto-Routing]] — keyword map and enable flow
+- [[Manus Integration]] — schema, signature, fork setup
 - [[Adding a New Provider]] — extend the system

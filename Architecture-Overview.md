@@ -16,7 +16,11 @@ sarmalink-ai/
 │       ├── attachments/upload/           # file uploads
 │       ├── images/generate/              # FLUX.2 image generation
 │       ├── images/edit/                  # FLUX.2 image editing
-│       └── admin/health/                 # observability endpoint
+│       ├── admin/health/                 # observability endpoint
+│       └── v1/manus/
+│           ├── webhook/route.ts          # HMAC-verified Manus task callback → upsert
+│           └── tasks/[id]/route.ts       # GET persisted task row by id
+└── app/docs/page.tsx                     # /docs — server-rendered plugin registry view
 └── lib/
     ├── ai-models.ts                      # MODELS registry + autoRouteIntent
     ├── ai-sessions.ts                    # session CRUD + memory extraction
@@ -30,10 +34,17 @@ sarmalink-ai/
     ├── providers/
     │   ├── registry.ts                   # provider endpoints + key pools
     │   └── failover.ts                    # multi-provider orchestrator (the heart)
+    ├── plugins/
+    │   └── index.ts                      # cross-repo plugin registry (10 sibling projects)
+    ├── services/
+    │   └── plugin-autorouter.ts          # intent regex → dispatch to sibling plugin (pre-LLM)
+    ├── config/
+    │   └── manus.ts                      # MANUS_INVITE_URL + invite code (env-overridable)
     ├── repositories/
     │   ├── sessions.ts                   # typed Supabase access
     │   ├── memories.ts
-    │   └── events.ts
+    │   ├── events.ts
+    │   └── manus-tasks.ts                # upsert + get for Manus webhook payloads
     ├── tools/
     │   ├── registry.ts                   # plugin registry (add a tool here)
     │   ├── run.ts                        # orchestrator that runs all tools
@@ -52,6 +63,11 @@ User sends a message
 Authenticate (Supabase)
     ↓
 Check quota (per-user × per-model daily limit)
+    ↓
+Plugin auto-router checks for intent keywords (lib/services/plugin-autorouter.ts)
+    → Gated by ENABLE_PLUGIN_AUTOROUTE (default off)
+    → On match + plugin enabled: dispatch to sibling repo, return reply, skip LLM entirely
+    → On no match / disabled / failure: fall through to mode auto-router below
     ↓
 Auto-router decides the mode (lib/ai-models.ts::autoRouteIntent)
     → Smart | Reasoner | Live | Fast | Coder | Vision
@@ -193,9 +209,24 @@ Event logged to ai_events
 
 ---
 
+## Cross-repo plugin system
+
+Beyond the in-process tool registry (weather, FX, tracking) there's a separate **cross-repo plugin registry** at `lib/plugins/index.ts`. It registers the 10 sibling open-source projects (voice-agent-starter, agent-orchestrator, ai-eval-runner, rag-over-pdf, receipt-scanner, …) as remote plugins keyed by intent.
+
+Two surfaces consume the registry:
+
+- **`lib/services/plugin-autorouter.ts`** — pre-LLM dispatch by regex. See [[Plugin Auto-Routing]].
+- **`/docs` page** (`app/docs/page.tsx`) — server-rendered view of every plugin, its enabled state (driven by `process.env`), accepted intents, repo link, endpoint env var. Plus a Manus referral CTA for the autonomous-agent counterpart.
+
+Manus task results are persisted via `/api/v1/manus/webhook` (HMAC-SHA256 signed) into the `manus_tasks` Supabase table and retrievable at `GET /api/v1/manus/tasks/:id`. See [[Manus Integration]].
+
+---
+
 ## See also
 
 - [[How Failover Works]] — deep dive on multi-provider failover
+- [[Plugin Auto-Routing]] — intent-based pre-LLM dispatch
+- [[Manus Integration]] — webhook persistence + fork-user setup
 - [[Adding a New Provider]] — extend the failover chain
 - [[Adding a New Live Tool]] — extend the plugin registry
 - [[Security and Prompt Injection]] — why sanitization matters

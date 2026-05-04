@@ -19,6 +19,10 @@
 - [[The 6 Modes]]
 - [[Database Schema]]
 
+**Plugins & Integrations**
+- [[Plugin Auto-Routing]] 🆕
+- [[Manus Integration]] 🆕
+
 **Extending**
 - [[Adding a New Provider]]
 - [[Adding a New Live Tool]]

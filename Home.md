@@ -33,6 +33,10 @@ Every major AI provider offers a free tier — Groq hosts GPT-OSS 120B, SambaNov
 - [[The 6 Modes]] — Smart, Reasoner, Live, Fast, Coder, Vision
 - [[Database Schema]] — full table definitions
 
+### Plugins & integrations
+- [[Plugin Auto-Routing]] — intent-based pre-LLM dispatch to sibling repos (voice, eval, RAG, OCR, workflow)
+- [[Manus Integration]] — webhook persistence, signature verification, fork-user setup
+
 ### Extending
 - [[Adding a New Provider]] — 10 lines of code
 - [[Adding a New Live Tool]] — plugin registry walkthrough

@@ -390,6 +390,150 @@ curl https://your-deploy.vercel.app/api/v1/chat/completions \
 
 ---
 
+## `POST /api/v1/manus/webhook`
+
+Webhook receiver for Manus task completion callbacks. Verifies the `x-manus-signature` header (HMAC-SHA256, hex) against the raw request body keyed with `MANUS_WEBHOOK_SECRET`, then upserts the result into `manus_tasks` via the Supabase admin client.
+
+Runs on the Node runtime (`runtime = 'nodejs'`) — needs `crypto`.
+
+### Request
+
+```http
+POST /api/v1/manus/webhook
+Content-Type: application/json
+x-manus-signature: <hex HMAC-SHA256 of raw body>
+```
+
+Body (Manus payload — fields beyond these pass through into `output` / `artifacts`):
+
+```json
+{
+  "id": "manus-task-abc123",
+  "status": "completed",
+  "output": { "result": "..." },
+  "artifacts": [{ "url": "...", "name": "..." }]
+}
+```
+
+### Response
+
+```json
+{ "received": true, "id": "manus-task-abc123" }
+```
+
+### Errors
+
+- `401 Unauthorized` — signature missing or invalid (only enforced when `MANUS_WEBHOOK_SECRET` is set; unset = accept all, dev only).
+- `400 Bad Request` — body is not JSON or `id` is missing.
+- `500 Internal Server Error` — Supabase write failed.
+
+### Notes
+
+- Idempotent: repeat webhooks for the same `id` overwrite `status` / `output` / `artifacts`. `received_at` is preserved on first insert; `updated_at` advances on every upsert.
+- No bearer auth — Manus authenticates by HMAC. Make sure `MANUS_WEBHOOK_SECRET` is set in production.
+
+---
+
+## `GET /api/v1/manus/tasks/:id`
+
+Retrieve a persisted Manus task by id. Reads from `manus_tasks`.
+
+### Request
+
+```http
+GET /api/v1/manus/tasks/manus-task-abc123
+```
+
+### Response
+
+```json
+{
+  "id": "manus-task-abc123",
+  "status": "completed",
+  "output": { "result": "..." },
+  "artifacts": [{ "url": "...", "name": "..." }],
+  "received_at": "2026-05-04T10:14:22Z",
+  "updated_at": "2026-05-04T10:14:22Z"
+}
+```
+
+### Errors
+
+- `400 Bad Request` — `id` segment missing.
+- `404 Not Found` — task hasn't been received yet (still running, or webhook not configured).
+- `500 Internal Server Error` — Supabase read failed.
+
+### Notes
+
+- No auth on the endpoint itself. Manus task ids are not enumerable; if you need session-bound auth wrap this route behind your own check.
+- See [[Manus Integration]] for the full sequence and fork setup.
+
+---
+
+## `POST /api/v1/manus`
+
+Create a Manus autonomous task. Dispatches to the Manus API, registers the webhook URL, and returns the task id immediately.
+
+### Request
+
+```json
+{ "prompt": "Research five recent papers on diffusion guidance and summarise." }
+```
+
+### Response
+
+```json
+{ "id": "manus-task-abc123" }
+```
+
+Poll completion via `GET /api/v1/manus/tasks/:id` once the webhook has landed (preferred), or `GET /api/v1/manus?id=...` for live status from the Manus API.
+
+---
+
+## `GET /api/v1/plugins`
+
+List every registered plugin from `lib/plugins/index.ts` with its enabled status (driven by whether its endpoint env var is set).
+
+### Response
+
+```json
+{
+  "plugins": [
+    {
+      "id": "voice-agent-starter",
+      "repo": "https://github.com/sarmakska/voice-agent-starter",
+      "purpose": "Real-time voice agent loop. WebRTC + STT/LLM/TTS pipeline.",
+      "intents": ["voice"],
+      "enabled": false
+    }
+  ]
+}
+```
+
+The `/docs` page renders the same data as a styled view with the Manus referral CTA.
+
+---
+
+## `POST /api/v1/plugins/invoke`
+
+Proxy a request to a registered plugin by id. Used internally by the auto-router (see [[Plugin Auto-Routing]]); also callable directly for tools that want explicit dispatch.
+
+### Request
+
+```json
+{
+  "id": "rag-over-pdf",
+  "method": "POST",
+  "body": { "prompt": "What does the doc say about retention?" }
+}
+```
+
+### Response
+
+Plugin response, passed through verbatim. Errors include `404` (unknown id), `412` (plugin disabled — endpoint env var unset), or the plugin's own non-2xx wrapped in `{ ok: false, status, error }`.
+
+---
+
 ## Server-Sent Events — implementation notes
 
 The chat endpoint streams responses as SSE. Sample JavaScript client:
