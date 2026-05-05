@@ -191,7 +191,7 @@ Say so. The maintainer isn't always right. If you have a clear rationale for kee
 **Never open a public issue for a security vulnerability.**
 
 Instead:
-1. Email helpme@sarmalinux.com with full details
+1. Email sarma@sarmalinux.com with full details
 2. Wait for acknowledgement (72 hour target)
 3. Coordinate on a disclosure timeline
 4. Submit your fix as a PR once the fix timeline is agreed
@@ -219,7 +219,7 @@ This project follows the [Contributor Covenant](https://www.contributor-covenant
 - English is fine, but plain English is better than jargon
 - Criticism should target the work, not the person
 
-Violations can be reported to helpme@sarmalinux.com.
+Violations can be reported to sarma@sarmalinux.com.
 
 ---
 
