@@ -19,9 +19,15 @@
 - [[The 6 Modes]]
 - [[Database Schema]]
 
+**Gateway Features**
+- [[Prompt Caching]] 🆕
+- [[Structured Streaming]] 🆕
+- [[MCP Passthrough]] 🆕
+- [[Cost Dashboards]] 🆕
+
 **Plugins & Integrations**
-- [[Plugin Auto-Routing]] 🆕
-- [[Manus Integration]] 🆕
+- [[Plugin Auto-Routing]]
+- [[Manus Integration]]
 
 **Extending**
 - [[Adding a New Provider]]

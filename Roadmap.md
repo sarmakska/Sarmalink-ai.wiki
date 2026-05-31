@@ -26,7 +26,12 @@ Shipped in v1.0 and v1.1.0 (2026-04-20):
 - ✅ Prompt injection sanitization
 - ✅ Observability endpoint (`/api/admin/health`) — now with per-step `fallbackUsage` metrics (v1.1.0)
 - ✅ Plugin registry for tools
-- ✅ Vitest test harness — 110 tests (v1.1.0)
+- ✅ Vitest test harness — 151 tests (v1.3.0)
+- ✅ **Frontier adapters** (v1.3.0) — Opus 4.7, GPT-5.5 and Gemini 3.5 Pro at the head of Smart/Reasoner/Coder/Live, opt-in via keys
+- ✅ **Cross-provider prompt caching** (v1.3.0) — Anthropic ephemeral, OpenAI-compatible prefix, Gemini implicit
+- ✅ **Structured streaming protocol** (v1.3.0) — typed SSE event union with serialiser, parser and usage reader
+- ✅ **MCP tool-call passthrough** (v1.3.0) — JSON-RPC 2.0 tools/list and tools/call at `/api/v1/mcp`
+- ✅ **Per-model cost dashboards** (v1.3.0) — list-price table and per-model USD breakdown in `/api/admin/health`
 - ✅ **OpenAI-compatible proxy at `/api/v1/chat/completions`** (v1.1.0) — Cursor, VS Code AI, AnythingLLM all work as OpenAI clients
 - ✅ **GitHub Models provider** (v1.1.0) — `o3-mini`, `gpt-4o`, `gpt-4o-mini`, Mistral Large 2 via a GitHub PAT
 - ✅ **Cohere Command R+ provider** (v1.1.0)
@@ -38,28 +43,27 @@ Shipped in v1.0 and v1.1.0 (2026-04-20):
 
 ---
 
-## Next (v1.1 — v1.3)
+## Next (v1.4 and beyond)
 
-### v1.1: Developer experience
+### Developer experience
 
-- [ ] Reference chat UI — unstyled, functional, shipping in `/examples/basic-ui/`
+- [ ] Reference chat UI, unstyled and functional, shipping in `/examples/basic-ui/`
 - [ ] CLI smoke-test tool (`npm run smoke-test`) that verifies every configured provider
 - [ ] Auto-generated Supabase types via `supabase gen types`
-- [ ] Zod-based env validation (replaces manual validation)
 - [ ] Versioned prompt system with A/B test support
 
-### v1.2: Observability
+### Observability
 
-- [ ] Admin dashboard UI (`/admin/dashboard`) consuming the health endpoint
+- [ ] Admin dashboard UI (`/admin/dashboard`) consuming the health endpoint, including the new `cost` block
 - [ ] Per-hour breakdown of provider stats
 - [ ] Alerting webhook configuration
 - [ ] Request-tracing IDs in all logs
-- [ ] Cost tracking (optional, for paid providers)
+- [x] Per-model cost tracking for paid providers (shipped in v1.3.0)
 
-### v1.3: Security hardening
+### Security hardening
 
 - [ ] Rate limiting at the edge (Upstash Redis + `@upstash/ratelimit`)
-- [ ] Tool result classifier — detect outputs that contain injection attempts
+- [ ] Tool result classifier to detect outputs that contain injection attempts
 - [ ] RLS policy audit script
 - [ ] OpenAPI spec for all endpoints
 

@@ -85,11 +85,11 @@ Free tier: 250 requests per day per project, per model.
 
 **To get more**, create additional Google Cloud projects. Each project gets its own independent free-tier allowance. Go to [console.cloud.google.com](https://console.cloud.google.com), create a new project, enable the Generative Language API, then create an API key restricted to that project. Add as `GOOGLE_GEMINI_API_KEY_2`, `_3`, etc.
 
-Models: `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-3-flash-preview`.
+Models: `gemini-3.5-pro` (Live primary as of v1.3.0), `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-3-flash-preview`.
 
 ---
 
-## GitHub Models — `o3-mini`, `gpt-4o`, `gpt-4o-mini`, Mistral Large 2 (v1.1.0+)
+## GitHub Models — GPT-5.5, `o3-mini`, `gpt-4o`, `gpt-4o-mini` (v1.1.0+, GPT-5.5 v1.3.0+)
 
 OpenAI's flagships — for free — backed by your GitHub Personal Access Token.
 
@@ -101,7 +101,21 @@ OpenAI's flagships — for free — backed by your GitHub Personal Access Token.
 
 Free tier: generous daily quota tied to your GitHub account, rate-limited per model. Add `GITHUB_MODELS_TOKEN_2`, `_3`, `_4` if you want even more headroom by rotating through multiple accounts.
 
-**Wired into:** Reasoner step 1 (`o3-mini`), Smart fallback (`gpt-4o`), Fast fallback (`gpt-4o-mini`).
+**Wired into:** the head of Smart, Reasoner and Coder (`gpt-5.5`), Reasoner (`o3-mini`), Smart fallback (`gpt-4o`), Fast fallback (`gpt-4o-mini`).
+
+---
+
+## Anthropic — Opus 4.7 (PAID, v1.3.0+)
+
+The one paid provider, and the highest-quality engine in the gateway.
+
+1. Go to [console.anthropic.com](https://console.anthropic.com)
+2. Add a payment method and create an API key
+3. Copy the key (starts with `sk-ant-...`) into `ANTHROPIC_API_KEY`
+
+This is not a free tier. When the key is set, Opus 4.7 becomes the first step of Smart, Reasoner and Coder, and the per-model cost dashboard in `/api/admin/health` tracks the spend (with cached prompt tokens billed at the cached rate). Remove the key and those chains run entirely on the free tiers. Add `ANTHROPIC_API_KEY_2` and so on to rotate across keys.
+
+**Wired into:** the head of Smart, Reasoner and Coder (`claude-opus-4-7`).
 
 ---
 

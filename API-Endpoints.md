@@ -59,21 +59,26 @@ data: {"type":"token","text":"It's "}
 data: {"type":"token","text":"currently "}
 data: {"type":"thinking","text":"The user wants weather..."}
 data: {"type":"auto_routed","to":"live","label":"Live 🔴"}
+data: {"type":"sources","sources":[{"title":"Met Office","uri":"https://..."}]}
+data: {"type":"usage","promptTokens":2000,"completionTokens":87,"cachedTokens":1800,"cacheHit":true,"backend":"Anthropic Opus 4.7"}
 data: {"type":"backend","label":"Gemini 2.5 Flash + Google Search"}
 data: {"type":"image","url":"https://..."}
 data: {"type":"done","usage":42,"model":"live","tokensOut":87}
 ```
 
-Event types:
+Event types are defined as a typed union in `lib/streaming/events.ts`, with a serialiser and a validating parser. Clients should ignore any event whose `type` they do not recognise so the protocol can grow without breaking them.
 
 | Type | Description |
 |---|---|
 | `token` | Visible response text chunk |
 | `thinking` | Internal reasoning (separate event so UI can show in collapsed panel) |
 | `auto_routed` | Sent when auto mode picked a specific model |
+| `sources` | Grounding sources for a Live-mode answer |
+| `usage` | Token and prompt-cache accounting, emitted just before `backend` |
 | `backend` | Human-readable label of which provider served this response |
 | `image` | URL of a generated image (injected into content at end) |
 | `done` | Final event with usage/model info |
+| `error` | Recoverable error surfaced to the client |
 
 ### Errors
 
@@ -276,7 +281,25 @@ See [[Observability and Health]] for the full schema.
 
 Requires authenticated session. Admin check via `ADMIN_USER_IDS` or `ADMIN_EMAILS` env vars — if unset the endpoint only requires auth. Add either in production.
 
-Response schema (as of v1.1.0) now includes `fallbackUsage` per mode with `stepWinners`, `stepDepthHistogram` (`step1` / `step2to3` / `step4plus`), and `failureRate`. See [[Observability and Health]] for field meanings.
+Response schema (as of v1.1.0) includes `fallbackUsage` per mode with `stepWinners`, `stepDepthHistogram` (`step1` / `step2to3` / `step4plus`), and `failureRate`. As of v1.3.0 it also includes a `cost` block with `totalEstimatedUsd`, a `paidTurns`/`freeTurns` split, and a per-model `byModel` breakdown. Cached prompt tokens are billed at the cached rate. See [[Observability and Health]] for field meanings.
+
+---
+
+## `GET` / `POST /api/v1/mcp` — MCP tool-call passthrough (v1.3.0+)
+
+Pass tool calls through to a Model Context Protocol server over JSON-RPC 2.0.
+
+### `GET /api/v1/mcp?plugin=<id>`
+
+Calls `tools/list` on the configured MCP server and returns the tools it exposes. The `plugin` query parameter defaults to `mcp-server-toolkit`.
+
+### `POST /api/v1/mcp`
+
+```json
+{ "plugin": "mcp-server-toolkit", "tool": "search", "args": { "q": "hello" } }
+```
+
+Calls `tools/call` with the given tool name and arguments, returning the structured result. The upstream bearer token is read from the plugin's configured env var (for example `PLUGIN_MCP_SERVER_TOKEN`); no secret is accepted from the caller. The server must be registered with an `mcp` intent and have `PLUGIN_MCP_SERVER_URL` set, otherwise the endpoint returns `503`.
 
 ---
 

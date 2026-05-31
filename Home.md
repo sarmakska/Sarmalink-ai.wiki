@@ -2,7 +2,7 @@
 
 Open-source, multi-provider AI backend with automatic failover. Built by [Sarma Linux](https://sarmalinux.com). MIT Licence.
 
-> **v1.2.0 shipped on 2026-05-03.** Cross-repo plugin system, intent-based plugin auto-routing, full Manus integration with webhook persistence, a server-rendered `/docs` page, and the white-label "Make It Yours" guide. 110 tests green. See [[Release Notes v1.1.0|Release-Notes-v1.1.0]] for the prior release.
+> **v1.3.0 shipped on 2026-05-31.** Frontier adapters for Opus 4.7, GPT-5.5 and Gemini 3.5 Pro, cross-provider prompt caching, a typed structured-streaming protocol, MCP tool-call passthrough, and per-model cost dashboards. 151 tests green. See [[Release Notes v1.1.0|Release-Notes-v1.1.0]] for the history.
 
 > **Source:** [github.com/sarmakska/sarmalink-ai](https://github.com/sarmakska/sarmalink-ai)
 
@@ -12,7 +12,7 @@ Open-source, multi-provider AI backend with automatic failover. Built by [Sarma 
 
 Every major AI provider offers a free tier. Groq hosts GPT-OSS 120B, SambaNova runs DeepSeek V3.2 (685B parameters), Cerebras does 2,000 tokens per second on their WSE-3 chip, and Google Gemini has grounded Google Search built in. But every tier has rate limits, and the moment you hit a 429 the naive app breaks.
 
-SarmaLink-AI chains the providers together. If one engine is busy, the next fires in under 50 milliseconds. Users never see errors; they always get an answer from whichever engine is available.
+SarmaLink-AI chains ten chat providers together. If one engine is busy, the next fires in under 50 milliseconds. Users never see errors; they always get an answer from whichever engine is available. When you supply a premium key, May-2026 frontier engines (Opus 4.7, GPT-5.5, Gemini 3.5 Pro) take the first step of the chain; leave the keys unset and the whole thing runs on free tiers. The stable prompt prefix is cached across every provider that supports it, and a per-model cost dashboard shows exactly what any paid engine is spending.
 
 ---
 
@@ -23,8 +23,8 @@ The request lifecycle has five distinct stages. Each stage is a separate module,
 1. **Auto-router** (`lib/router/`). A single `routeIntent()` entrypoint runs regex-based detection on the incoming message and selects one of six modes (Smart, Reasoner, Live, Fast, Coder, Vision). This is pure pattern matching with no extra LLM call, so it adds no measurable latency.
 2. **Plugin auto-router** (`lib/services/plugin-autorouter.ts`). When `ENABLE_PLUGIN_AUTOROUTE` is set, the message is first checked against the cross-repo plugin registry. A research, voice, eval, workflow, RAG, or OCR intent is dispatched to the matching sibling repo endpoint when one is enabled, otherwise the request falls through to the normal model path.
 3. **Live tools** (`lib/services/`). Before any model runs, intent-matched tools fire for exchange rates, weather, and container tracking. Their structured output is injected into the prompt as data, not instructions.
-4. **Failover engine** (`lib/providers/`). The orchestrator walks an ordered list of up to 14 engines for the chosen mode. Each step tries every configured API key for that provider in turn. A 429 or 5xx moves to the next key, then the next engine, in under 50 milliseconds. Per-step metrics record which engine answered.
-5. **Streaming and persistence** (`lib/services/streaming-service.ts`, `lib/supabase/`). Tokens stream back over SSE as separate `token` and `thinking` events. The completed turn is saved to Supabase, and a background job extracts long-lived memories with a small fast model.
+4. **Failover engine** (`lib/providers/`). The orchestrator walks an ordered list of up to 20 engines for the chosen mode, applying cross-provider prompt caching (`lib/providers/cache.ts`) to the stable system prefix first. Each step tries every configured API key for that provider in turn, and a step whose provider has no key is skipped. A 429 or 5xx moves to the next key, then the next engine, in under 50 milliseconds. Per-step metrics, including prompt-cache hits, are recorded for the cost dashboard.
+5. **Structured streaming and persistence** (`lib/streaming/events.ts`, `lib/supabase/`). Tokens stream back over a typed SSE protocol with separate `token`, `thinking`, `usage`, `backend` and `done` events. The completed turn is saved to Supabase, and a background job extracts long-lived memories with a small fast model. MCP tool calls can be passed through to any Model Context Protocol server at `/api/v1/mcp`.
 
 The data model lives in `supabase/migrations/`. Migration `001` defines the four core tables (sessions, messages, memories, quota) with row-level security so each user can only read their own rows. Migration `002` adds the `manus_tasks` table for webhook-driven long-running task state. See [[Database Schema]] for the full definitions and [[Architecture Diagrams]] for the Mermaid views of each subsystem.
 
@@ -39,6 +39,10 @@ The data model lives in `supabase/migrations/`. Migration `001` defines the four
 **Surviving a provider outage.** During a SambaNova rate-limit spike, a Smart-mode request that would normally hit DeepSeek V3.2 first gets a 429, fails over to Groq GPT-OSS 120B within 50 milliseconds, and the user receives a complete answer without ever seeing an error. The per-step metrics in the admin health endpoint show exactly which engine served the turn.
 
 **Delegating a long-running task to Manus.** With the Manus integration configured, a research request is submitted as a Manus task, the webhook upserts task state into `manus_tasks` with HMAC-SHA256 signature verification, and `GET /api/v1/manus/tasks/[id]` serves the persisted record back to your front end.
+
+**Adding a premium key and watching the cost.** Set `ANTHROPIC_API_KEY` and Opus 4.7 becomes the first step of Smart, Reasoner and Coder. The large system prefix is sent with an ephemeral cache breakpoint, so the second turn in a conversation reads it from cache at roughly a tenth of the input price. `GET /api/admin/health` returns a `cost` block with a per-model USD breakdown and a paid/free split, with cached tokens billed at the cached rate. Remove the key and every chain falls back to the free tiers with no code change.
+
+**Calling an MCP server.** With `PLUGIN_MCP_SERVER_URL` set, `GET /api/v1/mcp?plugin=mcp-server-toolkit` lists the tools the server exposes and `POST /api/v1/mcp` invokes one by name over JSON-RPC 2.0. The bearer token is read from the plugin's configured env var, never from the caller.
 
 ---
 
@@ -74,6 +78,12 @@ For a fuller list see [[Troubleshooting]], and for provider-specific limits see 
 - [[How Failover Works]] how multi-provider failover actually works
 - [[The 6 Modes]] Smart, Reasoner, Live, Fast, Coder, Vision
 - [[Database Schema]] full table definitions
+
+### Gateway features (v1.3.0)
+- [[Prompt Caching]] cross-provider caching of the stable system prefix
+- [[Structured Streaming]] the typed SSE event protocol
+- [[MCP Passthrough]] JSON-RPC tool calls to any Model Context Protocol server
+- [[Cost Dashboards]] per-model USD spend with cached-token accounting
 
 ### Plugins and integrations
 - [[Plugin Auto-Routing]] intent-based pre-LLM dispatch to sibling repos (voice, eval, RAG, OCR, workflow)

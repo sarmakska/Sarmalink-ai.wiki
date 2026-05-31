@@ -48,6 +48,22 @@ Returns JSON:
       "failureRate": 2.1
     }
   ],
+  "cost": {
+    "totalEstimatedUsd": 4.812,
+    "paidTurns": 96,
+    "freeTurns": 2723,
+    "byModel": [
+      {
+        "modelId": "smart",
+        "backend": "Anthropic Opus 4.7",
+        "turns": 96,
+        "promptTokens": 384000,
+        "completionTokens": 41000,
+        "cachedTokens": 305000,
+        "estimatedUsd": 4.812
+      }
+    ]
+  },
   "summary": {
     "providersConfigured": 5,
     "providersTotal": 6,
@@ -90,6 +106,16 @@ One entry per `ModelId` (`smart`, `reasoner`, `live`, `fast`, `coder`, `vision`,
 - Primary degrading: `step1` drops, `step2to3` rises, `failureRate` creeps up
 - Chain exhausting: `step4plus` rises, `deadModels` list grows, `failureRate` > 20
 - If a specific `stepWinners[0].backendLabel` appears in `deadModels`, that primary is broken — investigate its API key or model deprecation
+
+### Per model — `cost` (added v1.3.0)
+
+The cost block rolls successful turns up into an estimated USD spend, billing cached prompt tokens at the cached rate. It is computed from the price table in `lib/providers/cost.ts`.
+
+- **`totalEstimatedUsd`** — summed estimate across every priced engine in the window
+- **`paidTurns`** / **`freeTurns`** — how many turns hit a priced engine versus a free-tier one
+- **`byModel`** — one row per `modelId` and winning backend, with `turns`, `promptTokens`, `completionTokens`, `cachedTokens` and `estimatedUsd`, sorted by spend descending
+
+A free-tier-only deployment reports `totalEstimatedUsd: 0` and `paidTurns: 0`. An unpriced model is treated as free. Correct the price table for negotiated rates without touching any logic.
 
 ### Global
 

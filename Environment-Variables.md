@@ -177,6 +177,18 @@ Sign up / install: [ollama.com/download](https://ollama.com/download).
 
 Ollama is the final step in every cloud failover. The engine still answers if every cloud provider is rate-limited AND the internet drops.
 
+### Anthropic — Opus 4.7, PAID frontier (v1.3.0+)
+
+```
+ANTHROPIC_API_KEY
+ANTHROPIC_API_KEY_2
+ANTHROPIC_VERSION=2023-06-01
+```
+
+The one paid provider. When `ANTHROPIC_API_KEY` is set, Opus 4.7 becomes the first step of the Smart, Reasoner and Coder chains. It is wired through Anthropic's OpenAI-compatible endpoint, so it streams through the same pipeline as every other engine, with the `anthropic-version` header pinned by `ANTHROPIC_VERSION` (default `2023-06-01`). Leave the key unset and those chains run entirely on the free tiers.
+
+Sign up: [console.anthropic.com](https://console.anthropic.com).
+
 ---
 
 ## OpenAI-compatible proxy (v1.1.0+)
@@ -185,9 +197,23 @@ Ollama is the final step in every cloud failover. The engine still answers if ev
 ENABLE_OPENAI_PROXY=true
 ```
 
-When set to `true`, exposes `/api/v1/chat/completions` as an OpenAI-compatible drop-in endpoint. Any non-empty bearer token is accepted — protect behind a firewall or reverse proxy in production. See [[API Endpoints]] for the full spec.
+When set to `true`, exposes `/api/v1/chat/completions` as an OpenAI-compatible drop-in endpoint. Any non-empty bearer token is accepted, so protect it behind a firewall or reverse proxy in production. See [[API Endpoints]] for the full spec.
 
 Leave unset (or any value other than `"true"`) to keep the route returning 404.
+
+---
+
+## Prompt caching and MCP (v1.3.0+)
+
+```
+ENABLE_PROMPT_CACHE=true
+PLUGIN_MCP_SERVER_URL=https://your-mcp-server.example.com/rpc
+PLUGIN_MCP_SERVER_TOKEN=...
+```
+
+`ENABLE_PROMPT_CACHE` controls cross-provider prompt caching of the stable system prefix. It defaults to on; set it to `false` to disable. Caching is a no-op for prompts under 1 KB.
+
+`PLUGIN_MCP_SERVER_URL` and `PLUGIN_MCP_SERVER_TOKEN` enable the MCP tool-call passthrough at `/api/v1/mcp`. The token is sent to the MCP server as a bearer credential and is never accepted from a caller.
 
 ---
 

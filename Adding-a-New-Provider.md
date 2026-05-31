@@ -158,12 +158,11 @@ Some providers don't fit the OpenAI-compatible pattern:
 
 Gemini's grounded search uses `https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent` — not OpenAI-compatible. It has its own handler in the route. Don't add Gemini via the generic registry.
 
-### Anthropic Claude
+### Anthropic (Opus 4.7)
 
-Anthropic's API uses a different message format (`messages` with `role: "assistant"` but also `role: "tool"`, structured content blocks, etc.). To add Claude, either:
+Anthropic is now a first-class provider, added in v1.3.0. It is wired through Anthropic's OpenAI-compatible endpoint (`https://api.anthropic.com/v1/chat/completions`), so it slots into the generic registry like any other OpenAI-compatible provider. The one extra requirement is the `anthropic-version` header, which `providerHeaders()` adds for the `anthropic` provider (pinned by `ANTHROPIC_VERSION`, default `2023-06-01`). Keys come from `ANTHROPIC_API_KEY` (and `_2` and so on). This is the pattern to copy if you add another provider that needs a static header beyond the bearer token.
 
-1. Use OpenRouter's Anthropic proxy (`anthropic/claude-sonnet-4` via OpenRouter) — works with the generic failover
-2. Write a dedicated Anthropic adapter in `lib/providers/anthropic.ts` that translates to/from their format
+Prompt caching is applied to Anthropic via an explicit ephemeral `cache_control` breakpoint on the system message, handled centrally in `lib/providers/cache.ts`, so you do not need to special-case it when adding the provider.
 
 ### Local models (Ollama, LM Studio)
 

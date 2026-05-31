@@ -221,7 +221,7 @@ npm run dev
 You should see output like:
 
 ```
-▲ Next.js 14.2.29
+▲ Next.js 16.2.6
 - Local:        http://localhost:3000
 ✓ Ready in 1.2s
 ```

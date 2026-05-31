@@ -59,7 +59,7 @@ graph TB
 
 ## Failover failover flow
 
-The heart of the system — how a single user message travels through up to 14 engines.
+The heart of the system: how a single user message travels through up to 20 engines.
 
 ```mermaid
 flowchart TD

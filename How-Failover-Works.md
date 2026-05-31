@@ -21,21 +21,22 @@ For each chat mode (Smart, Reasoner, Coder, etc.), we define an **ordered list o
 ```ts
 smart: {
     failover: [
+        { provider: "anthropic", model: "claude-opus-4-7",          label: "Anthropic Opus 4.7" },
+        { provider: "github-models", model: "gpt-5.5",              label: "GitHub GPT-5.5" },
+        { provider: "gemini-grounded", model: "gemini-3.5-pro",     label: "Gemini 3.5 Pro" },
         { provider: "sambanova", model: "DeepSeek-V3.2",             label: "SambaNova DeepSeek V3.2" },
         { provider: "groq",      model: "openai/gpt-oss-120b",       label: "Groq GPT-OSS 120B" },
         { provider: "sambanova", model: "Llama-4-Maverick",          label: "SambaNova Llama 4 Maverick" },
-        { provider: "sambanova", model: "DeepSeek-V3.1",             label: "SambaNova DeepSeek V3.1" },
         { provider: "groq",      model: "llama-3.3-70b-versatile",   label: "Groq Llama 3.3 70B" },
-        { provider: "cerebras",  model: "qwen-3-235b-a22b-instruct", label: "Cerebras Qwen 3 235B" },
-        { provider: "groq",      model: "qwen/qwen3-32b",            label: "Groq Qwen 3 32B" },
         { provider: "openrouter-free", model: "openai/gpt-oss-120b:free", label: "OR GPT-OSS 120B (free)" },
-        { provider: "openrouter-free", model: "nvidia/nemotron-3-super-120b-a12b:free", label: "OR Nemotron 120B (free)" },
-        { provider: "openrouter-free", model: "z-ai/glm-4.5-air:free", label: "OR GLM-4.5 Air (free)" },
+        // ... down to the deep free-tier pool and a local Ollama fallback
     ],
 }
 ```
 
-The failover chain is tried **in order**. The first engine that returns a valid response wins.
+The failover chain is tried **in order**. The first engine that returns a valid response wins. The first three steps above are the May-2026 frontier engines (Opus 4.7, GPT-5.5, Gemini 3.5 Pro); a step whose provider has no configured key is skipped at runtime, so a free-only deployment starts effectively at SambaNova DeepSeek V3.2 with no code change.
+
+Before the request goes out, the runner applies cross-provider prompt caching (`lib/providers/cache.ts`) to the stable system prefix, so re-reads on the winning provider bill at the cached rate. As the response streams, it captures token and prompt-cache usage and emits a `usage` event, which the per-model cost dashboard then attributes.
 
 ---
 
