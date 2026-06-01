@@ -2,6 +2,8 @@
 
 Open-source, multi-provider AI backend with automatic failover. Built by [Sarma Linux](https://sarmalinux.com). MIT Licence.
 
+> **v2 ten-feature drop in progress.** Intent auto-routing (regex plus LLM fallback), a multi-step agent runner with SSE events, an MCP-shaped HTTP tool catalog, TTS and STT cascades, free public live-data tools, image generation with key rotation, a per-user quota tracker, smart follow-up suggestions, a reasoning-leak stripper, and PDF and XLSX export routes. See [[Auto-Routing]], [[Agent-Runner]], [[MCP-Catalog]], [[Voice]], [[Live-Tools]], [[Quota]], [[Exports]] and [[Smart-Suggestions]].
+
 > **v1.3.0 shipped on 2026-05-31.** Frontier adapters for Opus 4.7, GPT-5.5 and Gemini 3.5 Pro, cross-provider prompt caching, a typed structured-streaming protocol, MCP tool-call passthrough, and per-model cost dashboards. 151 tests green. See [[Release Notes v1.1.0|Release-Notes-v1.1.0]] for the history.
 
 > **Source:** [github.com/sarmakska/sarmalink-ai](https://github.com/sarmakska/sarmalink-ai)

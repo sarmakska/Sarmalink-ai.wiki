@@ -1,6 +1,16 @@
 # Architecture Overview
 
-SarmaLink-AI is a thin Next.js app over a modular backend. Every responsibility lives in its own module — the route handler just orchestrates.
+SarmaLink-AI is a thin Next.js app over a modular backend. Every responsibility lives in its own module. The route handler just orchestrates.
+
+## v2 request lifecycle
+
+The v2 drop adds new entry points around the existing failover engine. A typical request now walks five stages:
+
+1. **Auto-router** (`lib/v2/auto-route.ts`). Regex pre-filter plus an optional Groq Llama 3.3 LLM fallback chooses a tier (`code`, `live`, `reasoner`, `fast`, `smart`, `vision`, `image`). Gated by `ENABLE_AUTO_ROUTE`.
+2. **Optional agent decomposition** (`POST /api/v1/agent`). When the goal is multi-step, the agent runner plans, runs workers, and synthesises a final answer over an SSE stream.
+3. **Failover engine** (`lib/providers/`). The existing ordered chain of up to 20 engines runs for the chosen tier with cross-provider prompt caching.
+4. **Tools** (`lib/tools/live.ts` for free public APIs, `lib/v2/mcp-catalog.ts` for in-process tool calls, `app/api/v1/mcp/` for remote MCP). The smart classifier can dispatch to `getWeather`, `getExchangeRates`, or `getNews` when the tier is `live`.
+5. **Post-processing**: reasoning-leak stripper (`lib/sanitize/reasoning.ts`), follow-up suggestions (`POST /api/v1/suggestions`), quota logging (`lib/v2/quota.ts`), optional export to PDF or XLSX (`POST /api/v1/export/...`).
 
 ---
 
