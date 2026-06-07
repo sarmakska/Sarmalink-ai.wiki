@@ -98,7 +98,7 @@ The last few steps of every failover are OpenRouter `:free` models. These are sl
 
 ## Timing
 
-Each step switch is fast. The failover chain doesn't wait for timeouts — it jumps to the next engine the moment it sees a failure code.
+Each step switch is fast. On any failure code (429 or 5xx) the chain jumps to the next engine the moment it sees the status, with no artificial delay. The only deliberate wait is the per-attempt timeout below, which exists for the opposite case: a provider that accepts the connection and then never sends anything.
 
 Typical numbers (measured in production):
 
@@ -110,6 +110,29 @@ Typical numbers (measured in production):
 | Step switch (exhausted provider → next provider) | <50ms |
 
 So even a worst-case failover — where the first 5 steps all 429 — adds only ~250ms of overhead before a working engine is found. Users perceive that as "the response took a second longer" not as "the app broke."
+
+---
+
+## Per-attempt timeouts
+
+A 429 or a 5xx is easy: the runner reads the status and moves on. The dangerous case is the provider that accepts the TCP connection, returns nothing, and holds the socket open. Without a guard that one bad provider would block the whole request forever, because the chain is waiting on a `fetch` that never resolves.
+
+Every attempt is therefore wrapped in an `AbortController`:
+
+```ts
+const abort = new AbortController()
+let idleTimer = setTimeout(() => abort.abort(), timeoutMs)
+const res = await fetch(endpoint, { ...init, signal: abort.signal })
+```
+
+The timer guards two phases:
+
+- **Connect and headers.** If the provider does not return response headers within the budget, the attempt is aborted.
+- **Streaming.** The timer is re-armed on every streamed chunk, so the budget applies to the gap between chunks rather than the whole response. A provider that opens the stream and then stalls is cut loose just like a slow connect.
+
+An aborted attempt is logged with a distinct `timeout` status (separate from a generic `exception`) so you can tell a hung provider apart from a hard error in `ai_events`, then the runner falls through to the next key or step exactly as it would on any other failure. The runner never throws.
+
+The budget is `PROVIDER_TIMEOUT_MS`, default 30000, clamped to the 1000..300000 range. Lower it if your providers are fast and you would rather fail over quickly; raise it if you front slow reasoning models that legitimately think for a while before the first token.
 
 ---
 

@@ -217,6 +217,16 @@ PLUGIN_MCP_SERVER_TOKEN=...
 
 ---
 
+## Failover timeout (v1.3.0+)
+
+```
+PROVIDER_TIMEOUT_MS=30000
+```
+
+`PROVIDER_TIMEOUT_MS` is the per-attempt timeout for the failover runner, in milliseconds. It guards both the connect/headers phase and, re-armed on every streamed chunk, the streaming phase, so a provider that hangs on connect or stalls mid-stream is aborted and the chain falls through to the next key or step instead of blocking the request. Defaults to 30000; out-of-range values are clamped to 1000..300000. See [How Failover Works](How-Failover-Works) for the full mechanism.
+
+---
+
 ## Tavily (optional, for web search fallback)
 
 ```
